@@ -202,6 +202,7 @@ export default function Navbar({ onOpenSearch, onOpenRegister, siteSettings }) {
               </button>
               {activeDropdown === 'student-corner' && (
                 <div className="dropdown-menu">
+                  <a href="/code-arena" className="dropdown-item" onClick={navItemClick}><span className="dropdown-title">NK Code Arena</span><span className="dropdown-desc">Learn web development by building</span></a>
                   <a href="#success-stories" className="dropdown-item" onClick={navItemClick}><span className="dropdown-title">Placements & Success Stories</span><span className="dropdown-desc">50+ students placed in technology firms</span></a>
                   <a href="#verify" className="dropdown-item" onClick={navItemClick}><span className="dropdown-title">Verify Certificate</span><span className="dropdown-desc">Authenticate official student credential ID</span></a>
                   <a href="#internships" className="dropdown-item" onClick={navItemClick}><span className="dropdown-title">College Internships</span><span className="dropdown-desc">Apply for academic semester projects</span></a>
@@ -313,6 +314,7 @@ export default function Navbar({ onOpenSearch, onOpenRegister, siteSettings }) {
           <a href="#programs" className="mobile-link" onClick={navItemClick}>Training Programs</a>
           <a href="#projects" className="mobile-link" onClick={navItemClick}>Featured Projects</a>
           <a href="/reserve-seat" className="mobile-link" onClick={navItemClick}>Reserve Your Seat</a>
+          <a href="/code-arena" className="mobile-link" onClick={navItemClick}>NK Code Arena</a>
           <a href="#success-stories" className="mobile-link" onClick={navItemClick}>Student Placements</a>
           <a href="#verify" className="mobile-link" onClick={navItemClick}><ShieldCheck size={17} /> Verify Certificate</a>
           <a href="#internships" className="mobile-link" onClick={navItemClick}>Internship Portal</a>

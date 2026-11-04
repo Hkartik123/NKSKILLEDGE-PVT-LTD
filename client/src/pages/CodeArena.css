@@ -1,0 +1,124 @@
+.code-arena-page {
+  --arena-ink: #10233f;
+  --arena-muted: #708098;
+  --arena-blue: #1687ff;
+  --arena-cyan: #31d5ff;
+  --arena-gold: #f5be55;
+  --arena-line: #e5edf7;
+  --arena-soft: #f6f9fd;
+  background: #fff;
+  color: var(--arena-ink);
+  overflow: hidden;
+  padding-top: 80px;
+}
+
+.code-arena-page * { box-sizing: border-box; }
+.code-arena-page h1,
+.code-arena-page h2,
+.code-arena-page h3,
+.code-arena-page p { margin-top: 0; }
+.arena-container { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+
+.arena-hero {
+  position: relative;
+  padding: 92px 0 0;
+  background:
+    radial-gradient(ellipse at 75% 33%, rgba(22, 135, 255, .13), transparent 34%),
+    linear-gradient(180deg, #f8fbff 0%, #fff 100%);
+}
+.arena-hero-grid {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 560px;
+  pointer-events: none;
+  opacity: .35;
+  background-image: linear-gradient(rgba(22, 135, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 135, 255, .07) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: linear-gradient(to bottom, #000, transparent 88%);
+}
+.arena-hero-content { position: relative; display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: 48px; min-height: 460px; }
+.arena-hero-copy { max-width: 575px; padding: 10px 0 42px; }
+.arena-eyebrow, .arena-kicker { color: #1687ff; font-weight: 800; font-size: .73rem; letter-spacing: .14em; }
+.arena-eyebrow { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; }
+.arena-pulse, .arena-live-dot, .arena-status-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #24c99a; flex: 0 0 auto; }
+.arena-pulse::after { position: absolute; inset: -4px; content: ''; border: 1px solid #24c99a; border-radius: 50%; animation: arena-pulse 1.8s ease-out infinite; }
+@keyframes arena-pulse { to { transform: scale(1.7); opacity: 0; } }
+.arena-hero h1 { margin: 0 0 20px; color: #10233f; font-size: clamp(3rem, 5.3vw, 4.65rem); line-height: 1.08; letter-spacing: -.065em; }
+.arena-hero h1 span, .arena-section-heading h2 span, .arena-mission-copy h2 span, .arena-cta-card h2 span { color: transparent; background: linear-gradient(100deg, #1687ff 8%, #12b5ed 70%, #21c8c0); -webkit-background-clip: text; background-clip: text; }
+.arena-hero-copy > p { max-width: 510px; margin-bottom: 28px; color: #64748b; font-size: 1.1rem; line-height: 1.75; }
+.arena-hero-actions { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+.arena-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; padding: 0 20px; border: 0; border-radius: 12px; font: 700 .9rem var(--font-heading); cursor: pointer; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.arena-button:hover { transform: translateY(-2px); }
+.arena-button-primary { color: #fff; background: linear-gradient(110deg, #1677ff, #19b9ec); box-shadow: 0 10px 25px rgba(22, 135, 255, .23); }
+.arena-button-primary:hover { box-shadow: 0 14px 30px rgba(22, 135, 255, .32); }
+.arena-text-link { display: inline-flex; align-items: center; gap: 8px; color: #465a75; font-size: .88rem; font-weight: 700; }
+.arena-text-link:hover { color: #1687ff; }
+.arena-social-proof { display: flex; align-items: center; gap: 12px; margin-top: 36px; color: #8491a4; font-size: .75rem; line-height: 1.5; }
+.arena-social-proof strong { color: #324763; font-size: .79rem; }
+.arena-avatar-stack { display: flex; padding-left: 4px; }
+.arena-avatar-stack span { display: grid; width: 30px; height: 30px; place-items: center; margin-left: -5px; border: 2px solid #fff; border-radius: 50%; color: #fff; background: #2f85ee; font-size: .64rem; font-weight: 800; }
+.arena-avatar-stack span:nth-child(2) { background: #14b8a6; }.arena-avatar-stack span:nth-child(3) { background: #8c69e8; }.arena-avatar-stack span:nth-child(4) { color: #536780; background: #e8f0fa; }
+
+.arena-hero-art { position: relative; display: grid; min-height: 390px; place-items: center; }
+.arena-orbit { position: absolute; width: 380px; height: 380px; border: 1px solid rgba(22, 135, 255, .11); border-radius: 50%; }
+.arena-orbit-one { width: 320px; height: 320px; }.arena-orbit-two { width: 430px; height: 430px; }
+.arena-code-card { position: relative; z-index: 1; width: min(470px, 100%); overflow: hidden; border: 1px solid rgba(194, 215, 241, .82); border-radius: 17px; background: #0c1930; box-shadow: 0 28px 80px rgba(15, 42, 80, .2), 0 0 0 9px rgba(255,255,255,.55); transform: rotate(-2.2deg); }
+.arena-card-chrome { display: flex; align-items: center; gap: 6px; height: 45px; padding: 0 15px; border-bottom: 1px solid rgba(255,255,255,.08); color: #64748b; }
+.arena-card-chrome > span { width: 8px; height: 8px; border-radius: 50%; background: #fc6b70; }.arena-card-chrome > span:nth-child(2) { background: #f5be55; }.arena-card-chrome > span:nth-child(3) { background: #28c997; }
+.arena-card-chrome small { margin-left: auto; font: 500 .68rem var(--font-body); }
+.arena-code-lines { display: grid; gap: 19px; padding: 29px 24px 32px; font: 500 .83rem/1.35 Consolas, 'Courier New', monospace; }
+.arena-code-lines > span { display: flex; gap: 10px; white-space: pre; }.arena-code-lines i { width: 20px; color: #51627a; font-style: normal; text-align: right; }.arena-code-lines b { font-weight: 500; }.code-pink { color: #ff7ca8; }.code-white { color: #dce8f8; }.code-blue { color: #64b7ff; }.code-gold { color: #ffcf77; }.code-green { color: #58d5a5; }
+.arena-floating-badge { position: absolute; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; border: 1px solid rgba(226, 236, 248, .9); border-radius: 13px; background: #fff; box-shadow: 0 12px 35px rgba(33, 66, 104, .12); font-size: .8rem; font-weight: 800; }
+.badge-xp { top: 50px; right: 3px; color: #d89723; transform: rotate(4deg); }.badge-streak { bottom: 40px; left: 3px; color: #e67839; transform: rotate(-5deg); }.arena-hero-spark { position: absolute; top: 62px; left: 24px; color: #f3bc4e; font-size: 35px; }
+.arena-stats { display: flex; min-height: 97px; align-items: center; gap: clamp(24px, 6vw, 82px); border-top: 1px solid #ebf1f8; }
+.arena-stats > div:not(.arena-stats-note) { display: flex; align-items: baseline; gap: 8px; }.arena-stats strong { color: #18395f; font: 800 1.15rem var(--font-heading); }.arena-stats span { color: #8391a4; font-size: .76rem; }
+.arena-stats-note { display: flex; align-items: center; gap: 10px; margin-left: auto; color: #7d8ba0; font-size: .78rem; }.arena-live-dot { width: 7px; height: 7px; }
+
+.arena-section { padding: 88px 0; }
+.arena-playground-section { background: #f6f9fd; }
+.arena-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.arena-section-heading h2 { margin: 10px 0 0; color: #142a47; font-size: clamp(2rem, 3.6vw, 2.8rem); letter-spacing: -.05em; }
+.arena-section-heading > p { max-width: 360px; margin: 0 0 4px; color: #718198; font-size: .9rem; line-height: 1.65; }
+.arena-workspace { overflow: hidden; border: 1px solid #dae5f2; border-radius: 17px; background: #fff; box-shadow: 0 18px 60px rgba(22, 51, 84, .09); }
+.arena-workspace-topbar { display: flex; min-height: 73px; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 18px; border-bottom: 1px solid #e8eef6; }
+.arena-workspace-title { display: flex; min-width: 180px; align-items: center; gap: 10px; }.arena-workspace-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 9px; color: #1687ff; background: #eaf4ff; }.arena-workspace-title strong, .arena-workspace-title small { display: block; }.arena-workspace-title strong { color: #233b59; font-size: .82rem; }.arena-workspace-title small { margin-top: 2px; color: #8a98ab; font-size: .67rem; }
+.arena-workspace-actions { display: flex; align-items: center; gap: 5px; }
+.arena-quiet-button { display: inline-flex; min-height: 35px; align-items: center; gap: 6px; padding: 0 9px; border: 0; border-radius: 8px; color: #687a91; background: transparent; font: 600 .73rem var(--font-body); cursor: pointer; }.arena-quiet-button:hover { color: #1687ff; background: #f2f7fc; }.arena-quiet-button.is-saved { color: #149c75; }
+.arena-run-button { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; margin-left: 3px; padding: 0 13px; border: 0; border-radius: 8px; color: #fff; background: #1687ff; font: 700 .75rem var(--font-body); cursor: pointer; }.arena-run-button:hover { background: #0876ed; }
+.arena-workspace-grid { display: grid; min-height: 470px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.arena-editor-panel { display: flex; min-width: 0; flex-direction: column; border-right: 1px solid #e8eef6; background: #101b2e; }
+.arena-editor-tabs { display: flex; height: 48px; align-items: stretch; border-bottom: 1px solid rgba(255,255,255,.09); }
+.arena-editor-tab { display: inline-flex; align-items: center; gap: 7px; padding: 0 15px; border: 0; border-right: 1px solid rgba(255,255,255,.06); color: #91a1b7; background: transparent; font: 700 .67rem var(--font-body); cursor: pointer; }.arena-editor-tab.active { color: #f2f6fc; background: #17263d; box-shadow: inset 0 -2px #1687ff; }
+.arena-file-dot { width: 7px; height: 7px; border-radius: 50%; background: #ff8e72; }.tab-css .arena-file-dot { background: #58b6ff; }.tab-js .arena-file-dot { background: #f5c64c; }.arena-editor-hint { align-self: center; margin-left: auto; padding-right: 15px; color: #596b83; font-size: .65rem; }
+.arena-editor { display: flex; min-height: 0; flex: 1; overflow: auto; padding: 16px 0 18px; color: #d4dfed; font: 12px/1.8 Consolas, 'Courier New', monospace; tab-size: 2; }
+.arena-line-numbers { display: flex; min-width: 47px; flex-direction: column; padding: 0 12px 0 0; color: #64748b; text-align: right; user-select: none; }.arena-editor textarea { width: 100%; min-width: 0; min-height: 340px; resize: none; overflow: hidden; padding: 0 16px 0 0; border: 0; outline: 0; color: #dce8f8; background: transparent; font: inherit; line-height: inherit; white-space: pre; tab-size: 2; }
+.arena-editor-footer { display: flex; height: 31px; align-items: center; justify-content: space-between; padding: 0 13px; border-top: 1px solid rgba(255,255,255,.08); color: #70829b; font-size: .62rem; }.arena-editor-footer > span:first-child { display: flex; align-items: center; gap: 7px; }.arena-status-dot { width: 6px; height: 6px; }
+.arena-preview-panel { display: flex; min-width: 0; flex-direction: column; background: #fff; }
+.arena-preview-toolbar { display: flex; height: 48px; flex: 0 0 auto; align-items: center; justify-content: space-between; padding: 0 13px; border-bottom: 1px solid #e8eef6; }.arena-preview-label { display: flex; align-items: center; gap: 7px; color: #6b7b90; }.arena-preview-label strong { color: #354a65; font-size: .72rem; }
+.arena-device-switch { display: flex; gap: 3px; }.arena-device-switch button { display: grid; width: 29px; height: 28px; place-items: center; border: 0; border-radius: 6px; color: #8795a7; background: transparent; cursor: pointer; }.arena-device-switch button.active, .arena-device-switch button:hover { color: #1687ff; background: #eaf4ff; }
+.arena-preview-stage { display: flex; min-height: 321px; flex: 1; align-items: flex-start; justify-content: center; overflow: auto; padding: 12px; background-color: #f5f7fa; background-image: radial-gradient(#cfd9e6 .8px, transparent .8px); background-size: 14px 14px; }
+.arena-preview-frame { display: block; max-width: 100%; height: 100%; min-height: 295px; border: 1px solid #e2e8f0; border-radius: 5px; background: #fff; box-shadow: 0 4px 14px rgba(28, 48, 71, .1); transition: width .25s ease; }
+.arena-console { min-height: 91px; flex: 0 0 auto; border-top: 1px solid #e8eef6; }.arena-console-heading { display: flex; height: 32px; align-items: center; justify-content: space-between; padding: 0 13px; color: #65768d; }.arena-console-heading span { display: flex; align-items: center; gap: 7px; font-size: .67rem; font-weight: 700; }.arena-console-heading button { padding: 4px; border: 0; color: #8c9aae; background: none; font-size: .64rem; cursor: pointer; }.arena-console-output { max-height: 58px; overflow: auto; padding: 0 14px 8px; font: 11px/1.65 Consolas, monospace; }.arena-console-empty { color: #a0adbd; font: 11px var(--font-body); }.arena-console-output > div { display: flex; gap: 8px; color: #52718d; }.arena-console-output > div span { color: #18a779; }.arena-console-output > .console-warn { color: #bd8219; }.arena-console-output > .console-error, .arena-console-output > .console-error span { color: #d74d53; }
+.arena-feedback { padding: 12px 18px; border-top: 1px solid #e8eef6; color: #a16d0e; background: #fffbef; font-size: .8rem; }.arena-feedback.success { color: #087d5d; background: #ecfbf6; }
+
+.arena-mission-section { background: #fff; }.arena-mission-layout { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 70px; }.arena-mission-copy h2 { margin: 13px 0 18px; color: #152c49; font-size: clamp(2.2rem, 4vw, 3.2rem); line-height: 1.15; letter-spacing: -.055em; }.arena-mission-copy > p { max-width: 390px; color: #708098; font-size: .95rem; line-height: 1.75; }
+.arena-mission-reward { display: flex; align-items: center; gap: 11px; margin-top: 28px; }.arena-mission-reward > span { display: grid; width: 39px; height: 39px; place-items: center; border-radius: 11px; color: #d09326; background: #fff4d9; }.arena-mission-reward > div { display: grid; gap: 2px; }.arena-mission-reward strong { color: #344b67; font-size: .77rem; }.arena-mission-reward small { color: #94a1b1; font-size: .66rem; }.arena-mission-reward > b { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #d09326; font-size: .8rem; }
+.arena-mission-card { padding: 27px 30px 28px; border: 1px solid #e1eaf4; border-radius: 17px; background: #fff; box-shadow: 0 17px 55px rgba(25, 55, 88, .07); }.arena-mission-card-top { display: flex; align-items: center; justify-content: space-between; }.arena-mission-card-top > div { display: flex; align-items: center; gap: 10px; }.arena-mission-number { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px; color: #1687ff; background: #eaf4ff; font: 800 .85rem var(--font-heading); }.arena-mission-state { display: inline-flex; align-items: center; gap: 4px; color: #8795a8; font-size: .7rem; font-weight: 700; }.arena-mission-state.complete { color: #0b9a72; }.arena-mission-card h3 { margin: 21px 0 5px; color: #1b3554; font-size: 1.25rem; }.arena-mission-card > p { margin: 0; color: #8090a4; font-size: .8rem; }
+.arena-mission-checklist { display: grid; gap: 0; margin: 17px 0 18px; padding: 0; list-style: none; }.arena-mission-checklist li { display: flex; min-height: 59px; align-items: center; gap: 12px; border-top: 1px solid #edf1f6; }.arena-mission-checklist li > span { color: #9daabc; font: 700 .68rem Consolas, monospace; }.arena-mission-checklist li > div { display: grid; flex: 1; gap: 3px; }.arena-mission-checklist strong { color: #405671; font-size: .77rem; }.arena-mission-checklist small { color: #97a4b4; font-size: .67rem; }.arena-mission-checklist li > svg { color: #15ac7c; }.arena-submit-mission { min-height: 43px; padding: 0 16px; font-size: .78rem; }.arena-submit-mission:disabled { background: #19ad7f; box-shadow: none; cursor: default; transform: none; }
+
+.arena-roadmap-section { background: #f6f9fd; }.arena-roadmap-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 15px; }.arena-roadmap-card { display: flex; min-height: 230px; flex-direction: column; padding: 21px 20px 17px; border: 1px solid #e4ecf5; border-radius: 15px; background: #fff; transition: transform .2s ease, box-shadow .2s ease; }.arena-roadmap-card:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(25, 55, 88, .09); }.arena-roadmap-card-top, .arena-roadmap-card-bottom { display: flex; align-items: center; justify-content: space-between; }.arena-roadmap-level { color: #8796a9; font-size: .63rem; font-weight: 800; letter-spacing: .1em; }.arena-roadmap-icon { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 10px; color: #1687ff; background: #eaf4ff; }.roadmap-cyan .arena-roadmap-icon { color: #00a7bf; background: #e5fbff; }.roadmap-gold .arena-roadmap-icon { color: #d99418; background: #fff5dc; }.roadmap-purple .arena-roadmap-icon { color: #8963d9; background: #f1ebff; }.arena-roadmap-card h3 { margin: 21px 0 8px; color: #263d5a; font-size: 1rem; letter-spacing: -.02em; }.arena-roadmap-card p { margin: 0 0 20px; color: #7d8da2; font-size: .76rem; line-height: 1.65; }.arena-roadmap-card-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid #eef2f7; color: #1687ff; font-size: .68rem; font-weight: 800; }.arena-roadmap-card-bottom > span:last-child { display: grid; width: 25px; height: 25px; place-items: center; border-radius: 7px; background: #eff7ff; }
+
+.arena-last-cta { padding: 75px 0; }.arena-cta-card { position: relative; overflow: hidden; padding: 60px 24px; border: 1px solid #e0eaf5; border-radius: 22px; background: radial-gradient(ellipse at 52% 0%, rgba(22, 135, 255, .11), transparent 48%), #f8fbff; text-align: center; }.arena-cta-card h2 { margin: 12px 0; color: #172f4d; font-size: clamp(1.9rem, 4vw, 2.65rem); letter-spacing: -.05em; }.arena-cta-card p { margin-bottom: 23px; color: #74849a; font-size: .9rem; }.arena-cta-spark { position: absolute; top: 24px; right: 10%; color: #f1bf59; font-size: 35px; }.arena-xp-pill { position: fixed; z-index: 30; right: 22px; bottom: 20px; display: inline-flex; align-items: center; gap: 7px; padding: 10px 14px; border: 1px solid #f4dfae; border-radius: 999px; color: #b37a16; background: rgba(255, 251, 239, .96); box-shadow: 0 6px 20px rgba(37, 56, 76, .12); font-size: .75rem; font-weight: 800; }
+
+@media (max-width: 900px) {
+  .arena-hero-content { grid-template-columns: 1fr .85fr; gap: 22px; }.arena-hero h1 { font-size: clamp(2.7rem, 6vw, 4rem); }.arena-hero-art { min-height: 350px; }.arena-orbit-two { width: 340px; height: 340px; }.arena-orbit-one { width: 270px; height: 270px; }.arena-code-lines { padding: 25px 18px; font-size: .71rem; }.arena-mission-layout { gap: 36px; }.arena-roadmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .code-arena-page { padding-top: 72px; }.arena-container { width: min(100% - 32px, 560px); }.arena-hero { padding-top: 62px; }.arena-hero-content { grid-template-columns: 1fr; gap: 0; }.arena-hero-copy { padding: 0; }.arena-hero h1 { font-size: clamp(2.75rem, 11vw, 4rem); }.arena-hero-copy > p { font-size: 1rem; }.arena-hero-art { min-height: 325px; margin: 0 -10px; }.arena-code-card { max-width: 430px; }.arena-stats { min-height: auto; flex-wrap: wrap; gap: 15px 25px; padding: 20px 0; }.arena-stats > div:not(.arena-stats-note) { display: grid; gap: 2px; }.arena-stats-note { width: 100%; margin: 2px 0 0; }.arena-section { padding: 62px 0; }.arena-section-heading { display: block; margin-bottom: 24px; }.arena-section-heading > p { margin-top: 10px; }.arena-workspace-topbar { align-items: flex-start; flex-direction: column; padding: 13px; }.arena-workspace-actions { width: 100%; justify-content: space-between; }.arena-workspace-actions .arena-quiet-button { padding: 0 5px; }.arena-workspace-actions .arena-quiet-button span { display: none; }.arena-workspace-grid { grid-template-columns: 1fr; }.arena-editor-panel { min-height: 380px; border-right: 0; border-bottom: 1px solid #e8eef6; }.arena-editor textarea { min-height: 300px; }.arena-preview-stage { min-height: 275px; }.arena-preview-frame { min-height: 250px; }.arena-mission-layout { grid-template-columns: 1fr; gap: 28px; }.arena-mission-copy h2 { font-size: 2.6rem; }.arena-mission-card { padding: 22px 18px; }.arena-roadmap-grid { gap: 11px; }.arena-roadmap-card { min-height: 225px; padding: 17px 14px 13px; }.arena-roadmap-card h3 { font-size: .9rem; }.arena-roadmap-card p { font-size: .72rem; }.arena-last-cta { padding: 52px 0; }.arena-cta-card { padding: 48px 18px; }.arena-cta-card h2 { font-size: 1.9rem; }.arena-xp-pill { right: 12px; bottom: 12px; }
+}
+@media (max-width: 390px) {
+  .arena-hero-actions { align-items: flex-start; flex-direction: column; gap: 17px; }.arena-hero-art { min-height: 290px; }.arena-code-lines { gap: 15px; padding: 21px 12px; font-size: .62rem; }.arena-code-lines > span { gap: 6px; }.arena-roadmap-grid { grid-template-columns: 1fr; }.arena-roadmap-card { min-height: 190px; }.arena-mission-card-top { align-items: flex-start; gap: 8px; flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .code-arena-page *, .code-arena-page *::before, .code-arena-page *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

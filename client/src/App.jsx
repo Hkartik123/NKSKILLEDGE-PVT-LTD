@@ -13,6 +13,7 @@ import VerifyCertificate from './pages/VerifyCertificate';
 import Legal from './pages/Legal';
 import InternshipDemoRegistration from './pages/InternshipDemoRegistration';
 import SeatReservation from './pages/SeatReservation';
+import CodeArena from './pages/CodeArena';
 
 import AdminLogin from './admin/AdminLogin';
 import AdminDashboard from './admin/AdminDashboard';
@@ -177,7 +178,7 @@ export default function App() {
   };
 
   useEffect(() => {
-    fetchData();
+    if (window.location.pathname !== '/code-arena') fetchData();
   }, [dataVersion]);
 
   const refreshPublicData = () => setDataVersion(prev => prev + 1);
@@ -205,9 +206,14 @@ export default function App() {
   const isAdminRoute = currentHash.startsWith('#admin');
   const isInternshipDemoRoute = window.location.pathname === '/internship-demo';
   const isSeatReservationRoute = window.location.pathname === '/reserve-seat';
+  const isCodeArenaRoute = window.location.pathname === '/code-arena';
   const handlePublicNavigation = (event) => {
-    if (!isSeatReservationRoute) return;
     const link = event.target.closest('a[href^="#"]');
+    if (isCodeArenaRoute && link?.closest('.navbar-wrapper, .mobile-drawer')) {
+      window.location.href = `/${link.getAttribute('href')}`;
+      return;
+    }
+    if (!isSeatReservationRoute) return;
     if (link) {
       window.location.href = `/${link.getAttribute('href')}`;
     }
@@ -250,6 +256,8 @@ export default function App() {
               <InternshipDemoRegistration />
             ) : isSeatReservationRoute ? (
               <SeatReservation programs={programs} />
+            ) : isCodeArenaRoute ? (
+              <CodeArena />
             ) : (
               <>
                 <Home
@@ -286,7 +294,9 @@ export default function App() {
             branches={branches}
           />
 
-          <WhatsAppFloatingButton phoneNumber={siteSettings?.phones?.[0] || '7498784109'} />
+          {!isCodeArenaRoute && (
+            <WhatsAppFloatingButton phoneNumber={siteSettings?.phones?.[0] || '7498784109'} />
+          )}
 
           <GlobalSearchModal
             isOpen={searchOpen}
