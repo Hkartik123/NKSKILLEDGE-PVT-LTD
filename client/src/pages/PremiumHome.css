@@ -984,10 +984,11 @@
   gap: 8px;
   color: #d4e0ed;
   font-size: 0.81rem;
-  transition: color 180ms ease;
+  transition: color 180ms ease, transform 180ms ease;
 }
 
 .premium-contact-links a:hover {
+  transform: translateX(2px);
   color: var(--premium-cyan);
 }
 

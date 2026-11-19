@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight, ArrowUpRight, BookOpen, Briefcase, CheckCircle2, Code2,
-  Compass, Cpu, GraduationCap, Laptop, Lightbulb, MapPin, Megaphone,
+  Compass, Cpu, GraduationCap, Laptop, Lightbulb, Mail, MapPin, Megaphone,
   MessageSquare, Rocket, ShieldCheck, Smartphone, Sparkles
 } from 'lucide-react';
+import { OFFICIAL_EMAIL, OFFICIAL_EMAIL_LINK, OFFICIAL_SOCIAL_LINKS } from '../constants/companyLinks.jsx';
 import './PremiumHome.css';
 
 const verticals = [
@@ -98,7 +99,6 @@ export default function PremiumHome({
   }, []);
 
   const phone = siteSettings?.phones?.[0] || '7498784109';
-  const email = siteSettings?.email || 'hmendhe72@gmail.com';
 
   const handleLeadSubmit = async (event) => {
     event.preventDefault();
@@ -373,7 +373,24 @@ export default function PremiumHome({
             <div className="premium-contact-links">
               <a href="#contact-form"><MessageSquare size={17} /> Start a project <ArrowUpRight size={14} /></a>
               <a href={`tel:${phone}`}><MessageSquare size={17} /> Talk to us <ArrowUpRight size={14} /></a>
-              <a href={`mailto:${email}`}><span>{email}</span><ArrowUpRight size={14} /></a>
+              {OFFICIAL_SOCIAL_LINKS.map(({ label, url, Icon }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Visit NKSKILLEDGE on ${label}`}
+                >
+                  <Icon size={17} aria-hidden="true" />
+                  <span>{label}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ))}
+              <a href={OFFICIAL_EMAIL_LINK} aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}>
+                <Mail size={17} aria-hidden="true" />
+                <span>{OFFICIAL_EMAIL}</span>
+                <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
             </div>
           </div>
           <div className="premium-contact-card" data-reveal style={{ '--reveal-delay': '120ms' }}>

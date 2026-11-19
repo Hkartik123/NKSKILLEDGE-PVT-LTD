@@ -3,6 +3,7 @@ import {
   MapPin, Phone, Mail, MessageSquare, ShieldCheck, 
   ExternalLink, ChevronRight, Award 
 } from 'lucide-react';
+import { OFFICIAL_EMAIL, OFFICIAL_EMAIL_LINK, OFFICIAL_SOCIAL_LINKS } from '../constants/companyLinks.jsx';
 
 export default function Footer({ siteSettings, branches = [], onOpenRegister }) {
   const stats = siteSettings?.stats || {
@@ -13,7 +14,6 @@ export default function Footer({ siteSettings, branches = [], onOpenRegister }) 
   };
 
   const phones = siteSettings?.phones || ['7498784109', '9356049629'];
-  const email = siteSettings?.email || 'hmendhe72@gmail.com';
   const logoUrl = '/nkskilledge-logo.png';
   const originalBrandLine = 'One Company — Many Solutions — Unlimited Possibilities';
   const savedBrandLine = siteSettings?.brandLine;
@@ -78,6 +78,27 @@ export default function Footer({ siteSettings, branches = [], onOpenRegister }) 
               <span className="cert-pill"><ShieldCheck size={14} /> MSME Registered</span>
               <span className="cert-pill"><Award size={14} /> Govt Approved</span>
               <span className="cert-pill"><ShieldCheck size={14} /> GST Compliant</span>
+            </div>
+            <div className="footer-connect">
+              <h4 className="footer-heading">Connect With Us</h4>
+              <div className="footer-social-links">
+                {OFFICIAL_SOCIAL_LINKS.map(({ label, url, Icon }) => (
+                  <a
+                    key={label}
+                    href={url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Visit NKSKILLEDGE on ${label}`}
+                  >
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                  </a>
+                ))}
+                <a href={OFFICIAL_EMAIL_LINK} aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}>
+                  <Mail size={16} aria-hidden="true" />
+                  <span>{OFFICIAL_EMAIL}</span>
+                </a>
+              </div>
             </div>
           </div>
 
@@ -147,10 +168,6 @@ export default function Footer({ siteSettings, branches = [], onOpenRegister }) 
                 </div>
               ))}
 
-              <div className="contact-item" style={{ marginTop: '8px', paddingTop: '8px', borderTop: '1px solid var(--border-subtle)' }}>
-                <Mail size={15} className="contact-icon" />
-                <a href={`mailto:${email}`} style={{ fontSize: '0.82rem' }}>{email}</a>
-              </div>
             </div>
 
             <div className="footer-whatsapp-cta" style={{ marginTop: '14px' }}>
@@ -263,6 +280,44 @@ export default function Footer({ siteSettings, branches = [], onOpenRegister }) 
           display: flex;
           gap: 8px;
           flex-wrap: wrap;
+        }
+        .footer-connect {
+          margin-top: 24px;
+        }
+        .footer-connect .footer-heading {
+          margin-bottom: 13px;
+        }
+        .footer-social-links {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .footer-social-links a {
+          min-width: 0;
+          padding: 9px 10px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          border: 1px solid var(--border-subtle);
+          border-radius: 8px;
+          background: rgba(255, 255, 255, 0.035);
+          color: var(--text-secondary);
+          font-size: 0.78rem;
+          transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        }
+        .footer-social-links a:hover {
+          transform: translateY(-2px);
+          border-color: var(--border-primary);
+          background: rgba(22, 135, 255, 0.08);
+          color: var(--primary-hover);
+        }
+        .footer-social-links a svg {
+          flex: 0 0 auto;
+          color: var(--primary-hover);
+        }
+        .footer-social-links a span {
+          min-width: 0;
+          overflow-wrap: anywhere;
         }
         .cert-pill {
           display: inline-flex;

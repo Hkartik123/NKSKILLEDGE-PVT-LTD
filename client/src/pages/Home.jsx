@@ -5,8 +5,17 @@ import {
   ExternalLink, Calendar, Star, ChevronRight, MessageSquare, PhoneCall, 
   Target, Rocket, CheckCheck, Clock, MapPin, Send
 } from 'lucide-react';
+import { OFFICIAL_EMAIL, OFFICIAL_EMAIL_LINK } from '../constants/companyLinks.jsx';
 
 const IMAGE_FALLBACK = '/nkskilledge-media-placeholder.svg';
+const hasSocialProfilePath = (url) => {
+  if (!url) return false;
+  try {
+    return new URL(url).pathname !== '/';
+  } catch {
+    return false;
+  }
+};
 
 export default function Home({ 
   siteSettings, 
@@ -797,6 +806,14 @@ export default function Home({
                 const role = m.designation || m.role || 'Team Member';
                 const bio = m.bio || m.about || 'Dedicated team member contributing to NK SkillEdge growth and student outcomes.';
                 const socialLinks = m.socialLinks || {};
+                const linkedinUrl = m.linkedin_url || socialLinks.linkedin;
+                const instagramUrl = m.instagram_url || socialLinks.instagram;
+                const githubUrl = m.github_url || socialLinks.github;
+                const teamSocialLinks = [
+                  { url: linkedinUrl, label: 'LinkedIn', Icon: Share2 },
+                  { url: instagramUrl, label: 'Instagram', Icon: Star },
+                  { url: githubUrl, label: 'GitHub', Icon: Laptop }
+                ].filter(({ url }) => hasSocialProfilePath(url));
 
                 return (
                   <div key={m._id} className="card-interactive team-mini-card">
@@ -814,23 +831,13 @@ export default function Home({
                     {(m.department || m.designation) && <span className="team-dept">{m.department || m.designation}</span>}
                     {bio && <p className="team-bio-short">{bio}</p>}
 
-                    {(m.linkedin_url || m.instagram_url || m.github_url || socialLinks.linkedin || socialLinks.instagram || socialLinks.github) && (
+                    {teamSocialLinks.length > 0 && (
                       <div className="team-social-row">
-                        {m.linkedin_url || socialLinks.linkedin ? (
-                          <a href={m.linkedin_url || socialLinks.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="team-social-link">
-                            <Share2 size={15} />
+                        {teamSocialLinks.map(({ url, label, Icon }) => (
+                          <a key={label} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${m.name} on ${label}`} className="team-social-link">
+                            <Icon size={15} />
                           </a>
-                        ) : null}
-                        {m.instagram_url || socialLinks.instagram ? (
-                          <a href={m.instagram_url || socialLinks.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="team-social-link">
-                            <Star size={15} />
-                          </a>
-                        ) : null}
-                        {m.github_url || socialLinks.github ? (
-                          <a href={m.github_url || socialLinks.github} target="_blank" rel="noreferrer" aria-label="GitHub" className="team-social-link">
-                            <Laptop size={15} />
-                          </a>
-                        ) : null}
+                        ))}
                       </div>
                     )}
                   </div>
@@ -1072,7 +1079,7 @@ export default function Home({
                   <Send size={22} className="text-cyan" />
                   <div>
                     <strong>Official Email</strong>
-                    <span>{siteSettings?.email || 'hmendhe72@gmail.com'}</span>
+                    <span><a href={OFFICIAL_EMAIL_LINK} aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}>{OFFICIAL_EMAIL}</a></span>
                   </div>
                 </div>
               </div>
