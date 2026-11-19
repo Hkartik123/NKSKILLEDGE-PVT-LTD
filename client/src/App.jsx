@@ -5,7 +5,7 @@ import GlobalSearchModal from './components/GlobalSearchModal';
 import RegistrationModal from './components/RegistrationModal';
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton';
 
-import Home from './pages/Home';
+import Home from './pages/PremiumHome';
 import About from './pages/About';
 import Internships from './pages/Internships';
 import Careers from './pages/Careers';
@@ -246,6 +246,7 @@ export default function App() {
             onOpenSearch={() => setSearchOpen(true)}
             onOpenRegister={openRegister}
             siteSettings={siteSettings}
+            isPremiumHome={!isInternshipDemoRoute && !isSeatReservationRoute && !isCodeArenaRoute}
             theme={themePreference === 'system' ? getSystemTheme() : themePreference}
             themePreference={themePreference}
             onThemeChange={setThemePreference}

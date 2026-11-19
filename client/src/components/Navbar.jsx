@@ -3,7 +3,7 @@ import {
   Menu, X, Search, ChevronDown, ArrowRight, ShieldCheck, UserCheck
 } from 'lucide-react';
 
-export default function Navbar({ onOpenSearch, onOpenRegister, siteSettings }) {
+export default function Navbar({ onOpenSearch, onOpenRegister, siteSettings, isPremiumHome = false }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState(null);
@@ -113,7 +113,7 @@ export default function Navbar({ onOpenSearch, onOpenRegister, siteSettings }) {
         </div>
       )}
 
-      <header className={`navbar-wrapper ${isScrolled ? 'navbar-scrolled' : ''}`}>
+      <header className={`navbar-wrapper ${isScrolled ? 'navbar-scrolled' : ''} ${isPremiumHome ? 'premium-navbar' : ''}`}>
         <div className="container navbar-container">
           <a href="#home" className="brand-logo" onClick={navItemClick} aria-label={`${brandName} Home`}>
             <img
@@ -357,6 +357,19 @@ export default function Navbar({ onOpenSearch, onOpenRegister, siteSettings }) {
           background: #102A56;
           box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
           border-bottom-color: var(--border-light);
+        }
+        .navbar-wrapper.premium-navbar {
+          background: rgba(7, 20, 38, 0.32);
+          border-bottom-color: transparent;
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+        }
+        .navbar-wrapper.premium-navbar.navbar-scrolled {
+          background: rgba(7, 20, 38, 0.9);
+          border-bottom-color: rgba(205, 225, 243, 0.12);
+          box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
         }
         .navbar-container {
           display: flex;
