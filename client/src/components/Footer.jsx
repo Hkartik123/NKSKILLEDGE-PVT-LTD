@@ -85,18 +85,25 @@ export default function Footer({ siteSettings, branches = [], onOpenRegister }) 
                 {OFFICIAL_SOCIAL_LINKS.map(({ label, url, Icon }) => (
                   <a
                     key={label}
+                    className={`footer-social-icon footer-social-icon-${label.toLowerCase()}`}
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`Visit NKSKILLEDGE on ${label}`}
+                    title={label}
+                    data-tooltip={label}
                   >
                     <Icon size={16} aria-hidden="true" />
-                    <span>{label}</span>
                   </a>
                 ))}
-                <a href={OFFICIAL_EMAIL_LINK} aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}>
+                <a
+                  className="footer-social-icon footer-social-icon-email"
+                  href={OFFICIAL_EMAIL_LINK}
+                  aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}
+                  title={`Email ${OFFICIAL_EMAIL}`}
+                  data-tooltip="Email"
+                >
                   <Mail size={16} aria-hidden="true" />
-                  <span>{OFFICIAL_EMAIL}</span>
                 </a>
               </div>
             </div>
@@ -288,36 +295,62 @@ export default function Footer({ siteSettings, branches = [], onOpenRegister }) 
           margin-bottom: 13px;
         }
         .footer-social-links {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 8px;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
         }
         .footer-social-links a {
-          min-width: 0;
-          padding: 9px 10px;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          position: relative;
+          display: grid;
+          place-items: center;
           border: 1px solid var(--border-subtle);
-          border-radius: 8px;
-          background: rgba(255, 255, 255, 0.035);
+          border-radius: 14px;
+          background: linear-gradient(145deg, rgba(22, 135, 255, 0.1), rgba(49, 213, 255, 0.035));
           color: var(--text-secondary);
-          font-size: 0.78rem;
-          transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+          transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
         }
-        .footer-social-links a:hover {
-          transform: translateY(-2px);
+        .footer-social-links a:hover,
+        .footer-social-links a:focus-visible {
+          transform: translateY(-3px);
           border-color: var(--border-primary);
-          background: rgba(22, 135, 255, 0.08);
+          background: rgba(22, 135, 255, 0.13);
           color: var(--primary-hover);
+          box-shadow: 0 8px 20px rgba(22, 135, 255, 0.14);
+        }
+        .footer-social-links a:focus-visible {
+          outline: 2px solid var(--primary-hover);
+          outline-offset: 3px;
+        }
+        .footer-social-links a::after {
+          content: attr(data-tooltip);
+          position: absolute;
+          z-index: 3;
+          top: calc(100% + 7px);
+          left: 50%;
+          padding: 4px 7px;
+          border: 1px solid var(--border-subtle);
+          border-radius: 5px;
+          background: var(--bg-card);
+          color: var(--text-primary);
+          font-size: 0.66rem;
+          line-height: 1.2;
+          white-space: nowrap;
+          opacity: 0;
+          pointer-events: none;
+          transform: translate(-50%, -3px);
+          transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+        .footer-social-links a:hover::after,
+        .footer-social-links a:focus-visible::after {
+          opacity: 1;
+          transform: translate(-50%, 0);
         }
         .footer-social-links a svg {
           flex: 0 0 auto;
-          color: var(--primary-hover);
-        }
-        .footer-social-links a span {
-          min-width: 0;
-          overflow-wrap: anywhere;
+          color: currentColor;
         }
         .cert-pill {
           display: inline-flex;

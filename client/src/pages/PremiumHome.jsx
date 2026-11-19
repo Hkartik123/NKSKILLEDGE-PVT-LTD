@@ -188,8 +188,13 @@ export default function PremiumHome({
               <circle cx="85" cy="260" r="3" />
             </svg>
             <div className="premium-ecosystem-center">
-              <span className="premium-ecosystem-mark">NK</span>
-              <span>SKILLEDGE</span>
+              <img
+                className="premium-ecosystem-logo"
+                src="/nkskilledge-logo.png"
+                alt="NKSKILLEDGE Pvt. Ltd. official logo"
+                width={128}
+                height={128}
+              />
               <small>Ideas into impact</small>
             </div>
             <div className="premium-ecosystem-node premium-node-ai"><Cpu size={17} /><span>AI & technology</span></div>
@@ -373,23 +378,30 @@ export default function PremiumHome({
             <div className="premium-contact-links">
               <a href="#contact-form"><MessageSquare size={17} /> Start a project <ArrowUpRight size={14} /></a>
               <a href={`tel:${phone}`}><MessageSquare size={17} /> Talk to us <ArrowUpRight size={14} /></a>
+            </div>
+            <div className="premium-contact-social-links" role="group" aria-label="Connect with NKSKILLEDGE">
               {OFFICIAL_SOCIAL_LINKS.map(({ label, url, Icon }) => (
                 <a
                   key={label}
+                  className="premium-social-icon-link"
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Visit NKSKILLEDGE on ${label}`}
+                  title={label}
+                  data-social={label.toLowerCase()}
                 >
-                  <Icon size={17} aria-hidden="true" />
-                  <span>{label}</span>
-                  <ArrowUpRight size={14} aria-hidden="true" />
+                  <Icon size={19} aria-hidden="true" />
                 </a>
               ))}
-              <a href={OFFICIAL_EMAIL_LINK} aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}>
-                <Mail size={17} aria-hidden="true" />
-                <span>{OFFICIAL_EMAIL}</span>
-                <ArrowUpRight size={14} aria-hidden="true" />
+              <a
+                className="premium-social-icon-link"
+                href={OFFICIAL_EMAIL_LINK}
+                aria-label={`Email NKSKILLEDGE at ${OFFICIAL_EMAIL}`}
+                title={`Email ${OFFICIAL_EMAIL}`}
+                data-social="email"
+              >
+                <Mail size={19} aria-hidden="true" />
               </a>
             </div>
           </div>

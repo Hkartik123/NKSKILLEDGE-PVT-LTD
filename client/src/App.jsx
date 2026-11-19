@@ -207,6 +207,7 @@ export default function App() {
   const isInternshipDemoRoute = window.location.pathname === '/internship-demo';
   const isSeatReservationRoute = window.location.pathname === '/reserve-seat';
   const isCodeArenaRoute = window.location.pathname === '/code-arena';
+  const isPremiumHome = !isInternshipDemoRoute && !isSeatReservationRoute && !isCodeArenaRoute;
   const handlePublicNavigation = (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (isCodeArenaRoute && link?.closest('.navbar-wrapper, .mobile-drawer')) {
@@ -241,12 +242,12 @@ export default function App() {
           )}
         </div>
       ) : (
-        <div className="public-site-wrapper" onClick={handlePublicNavigation}>
+        <div className={`public-site-wrapper ${isPremiumHome ? 'premium-site-layout' : ''}`} onClick={handlePublicNavigation}>
           <Navbar
             onOpenSearch={() => setSearchOpen(true)}
             onOpenRegister={openRegister}
             siteSettings={siteSettings}
-            isPremiumHome={!isInternshipDemoRoute && !isSeatReservationRoute && !isCodeArenaRoute}
+            isPremiumHome={isPremiumHome}
             theme={themePreference === 'system' ? getSystemTheme() : themePreference}
             themePreference={themePreference}
             onThemeChange={setThemePreference}
