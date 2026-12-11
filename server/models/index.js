@@ -23,5 +23,11 @@ module.exports = {
   Notification: getModel('notifications'),
   AuditLog: getModel('audit_logs'),
   Branch: getModel('branches'),
-  Media: getModel('media')
+  Media: getModel('media'),
+  SkillTestSession: getModel('skill_test_sessions'),
+  SkillTestRegistration: getModel('skill_test_registrations'),
+  SkillTestPayment: getModel('skill_test_payments'),
+  HallTicket: getModel('hall_tickets'),
+  HallTicketVerification: getModel('hall_ticket_verifications'),
+  SkillTestAuditLog: getModel('skill_test_audit_logs')
 };

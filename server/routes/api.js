@@ -16,6 +16,27 @@ const analyticsCtrl = require('../controllers/analyticsController');
 const searchCtrl = require('../controllers/searchController');
 const branchesCtrl = require('../controllers/branchesController');
 const mediaCtrl = require('../controllers/mediaController');
+const skillTestCtrl = require('../controllers/skillTestController');
+
+// --- Skill Assessment Portal ---
+router.get('/skill-test/payment-config', skillTestCtrl.getPaymentConfiguration);
+router.get('/skill-test/sessions', skillTestCtrl.getSessions);
+router.post('/skill-test/registrations', skillTestCtrl.createRegistration);
+router.post('/skill-test/payments/verify', skillTestCtrl.verifyPayment);
+router.post('/skill-test/webhook', skillTestCtrl.webhook);
+router.post('/skill-test/otp/request', skillTestCtrl.requestOtp);
+router.post('/skill-test/otp/verify', skillTestCtrl.verifyOtp);
+router.get('/skill-test/registrations/:registrationId', skillTestCtrl.lookup);
+router.get('/skill-test/registrations/:registrationId/hall-ticket', skillTestCtrl.downloadTicket);
+router.get('/skill-test/verify/:hallTicketNumber', skillTestCtrl.verifyHallTicket);
+router.get('/skill-test/admin/stats', authenticate, authorize('super_admin', 'admin', 'training_manager'), skillTestCtrl.adminGetStats);
+router.get('/skill-test/admin/sessions', authenticate, authorize('super_admin', 'admin', 'training_manager'), skillTestCtrl.adminListSessions);
+router.post('/skill-test/admin/sessions', authenticate, authorize('super_admin', 'admin', 'training_manager'), skillTestCtrl.adminCreateSession);
+router.put('/skill-test/admin/sessions/:id', authenticate, authorize('super_admin', 'admin', 'training_manager'), skillTestCtrl.adminUpdateSession);
+router.get('/skill-test/admin/registrations', authenticate, authorize('super_admin', 'admin', 'training_manager'), skillTestCtrl.adminListRegistrations);
+router.post('/skill-test/admin/registrations/:registrationId/reconcile-manual-payment', authenticate, authorize('super_admin', 'admin'), skillTestCtrl.adminReconcileManualPayment);
+router.post('/skill-test/admin/registrations/:registrationId/regenerate-ticket', authenticate, authorize('super_admin', 'admin', 'training_manager'), skillTestCtrl.adminRegenerateTicket);
+router.post('/skill-test/admin/hall-tickets/:id/revoke', authenticate, authorize('super_admin', 'admin'), skillTestCtrl.adminRevokeTicket);
 
 // --- Health Check ---
 router.get('/health', (req, res) => {

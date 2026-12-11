@@ -237,3 +237,63 @@ model Media {
   @@index([createdAt])
   @@map("media")
 }
+
+model SkillTestSession {
+  id        String   @id @map("_id")
+  payload   Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("skill_test_sessions")
+}
+
+model SkillTestRegistration {
+  id        String   @id @map("_id")
+  payload   Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("skill_test_registrations")
+}
+
+model SkillTestPayment {
+  id        String   @id @map("_id")
+  payload   Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("skill_test_payments")
+}
+
+model HallTicket {
+  id        String   @id @map("_id")
+  payload   Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("hall_tickets")
+}
+
+model HallTicketVerification {
+  id        String   @id @map("_id")
+  payload   Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("hall_ticket_verifications")
+}
+
+model SkillTestAuditLog {
+  id        String   @id @map("_id")
+  payload   Json     @db.JsonB
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([createdAt])
+  @@map("skill_test_audit_logs")
+}

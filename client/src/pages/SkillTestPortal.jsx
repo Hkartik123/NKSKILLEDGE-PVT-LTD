@@ -1,0 +1,419 @@
+import React, { useEffect, useState } from 'react';
+import { CalendarDays, CheckCircle2, Download, MapPin, ShieldCheck, Users, WalletCards } from 'lucide-react';
+
+const DEFAULT_VENUE = 'NKSKILLEDGE Pvt. Ltd. Office, Near Gobade Hospital, Sakoli, District Bhandara, Maharashtra - 441802.';
+
+const initialForm = {
+  studentFullName: '', fatherName: '', motherName: '', dateOfBirth: '', gender: '',
+  studentMobile: '', whatsappNumber: '', emailAddress: '', studentPhoto: '',
+  villageCity: '', taluka: '', district: '', state: 'Maharashtra', pinCode: '', completeAddress: '',
+  educationLevel: '', currentClassYear: '', branchStream: '', schoolCollegeName: '',
+  boardUniversity: '', passingYear: '', currentAcademicStatus: '',
+  studentInterests: [],
+  guardianName: '', guardianRelationship: '', guardianMobile: '', alternateContact: '',
+  sessionId: '', preferredExaminationDate: '', preferredTimeSlot: '',
+  consentInformationCorrect: false, consentTerms: false, consentPrivacy: false, consentCommunication: false
+};
+
+function loadRazorpay() {
+  return new Promise((resolve) => {
+    if (window.Razorpay) return resolve(true);
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
+
+export default function SkillTestPortal() {
+  const path = window.location.pathname;
+  const [view, setView] = useState(path === '/check-hall-ticket' ? 'check' : path.startsWith('/verify-hall-ticket/') ? 'verify' : path === '/skill-test/register' ? 'register' : 'landing');
+  const [sessions, setSessions] = useState([]);
+  const [form, setForm] = useState(initialForm);
+  const [registering, setRegistering] = useState(false);
+  const [message, setMessage] = useState('');
+  const [success, setSuccess] = useState(null);
+  const [manualPayment, setManualPayment] = useState(null);
+  const [lookupToken, setLookupToken] = useState('');
+  const [otpStep, setOtpStep] = useState(false);
+  const [lookup, setLookup] = useState({ registrationId: '', mobile: '', otp: '' });
+  const [lookupResult, setLookupResult] = useState(null);
+  const [verification, setVerification] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/skill-test/sessions').then(r => r.json()).then(data => setSessions(data.sessions || [])).catch(() => setSessions([]));
+  }, []);
+
+  useEffect(() => {
+    if (view === 'verify') {
+      const number = decodeURIComponent(path.split('/verify-hall-ticket/')[1] || '');
+      fetch(`/api/skill-test/verify/${encodeURIComponent(number)}`)
+        .then(r => r.json()).then(data => setVerification(data.verification || null));
+    }
+  }, [view, path]);
+
+  const update = (event) => {
+    const { name, value, checked, type } = event.target;
+    setForm(current => ({ ...current, [name]: type === 'checkbox' ? checked : value }));
+  };
+
+  const toggleInterest = (interest) => {
+    setForm(current => ({
+      ...current,
+      studentInterests: current.studentInterests.includes(interest)
+        ? current.studentInterests.filter(item => item !== interest)
+        : [...current.studentInterests, interest]
+    }));
+  };
+
+  const handlePhoto = (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      setMessage('Student photograph must be JPG or PNG.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setMessage('Student photograph must be 5 MB or smaller.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => setForm(current => ({ ...current, studentPhoto: String(reader.result) }));
+    reader.readAsDataURL(file);
+  };
+
+  const startRegistration = async (event, useManualPayment = false) => {
+    event.preventDefault();
+    if (useManualPayment && !event.currentTarget.form?.reportValidity()) return;
+    setMessage('');
+    setRegistering(true);
+    try {
+      const response = await fetch('/api/skill-test/registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, manualPayment: useManualPayment })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.message || 'Unable to start registration.');
+      if (data.manualPayment) {
+        setManualPayment(data);
+        setView('manual-payment');
+        return;
+      }
+      const loaded = await loadRazorpay();
+      if (!loaded) throw new Error('Unable to load Razorpay Checkout.');
+      const checkout = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amount,
+        currency: data.currency,
+        name: 'NKSKILLEDGE Pvt. Ltd.',
+        description: 'Skill Assessment Test Registration',
+        order_id: data.orderId,
+        prefill: {
+          name: form.studentFullName,
+          email: form.emailAddress,
+          contact: form.studentMobile
+        },
+        handler: async (payment) => {
+          const verify = await fetch('/api/skill-test/payments/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              registrationId: data.registrationId,
+              razorpay_order_id: payment.razorpay_order_id,
+              razorpay_payment_id: payment.razorpay_payment_id,
+              razorpay_signature: payment.razorpay_signature
+            })
+          }).then(r => r.json());
+          if (verify.success) {
+            setLookupToken(verify.lookupToken || '');
+            setSuccess({ ...verify.registration, internalId: data.registrationId });
+            setView('success');
+          } else {
+            setMessage(verify.message || 'Payment could not be verified.');
+          }
+        },
+        modal: {
+          ondismiss: () => setMessage('Payment was cancelled or closed. Your registration remains pending until payment is verified.')
+        },
+        theme: { color: '#1677ff' }
+      });
+      checkout.on('payment.failed', () => setMessage('Payment failed. Please try again; no Hall Ticket will be generated.'));
+      checkout.open();
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setRegistering(false);
+    }
+  };
+
+  const selectedSession = sessions.find(session => session._id === form.sessionId);
+
+  const requestOtp = async (event) => {
+    event.preventDefault();
+    setMessage('');
+    const response = await fetch('/api/skill-test/otp/request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ registrationId: lookup.registrationId, mobile: lookup.mobile })
+    }).then(r => r.json());
+    if (!response.success) return setMessage(response.message);
+    setOtpStep(true);
+    if (response.developmentOtp) setMessage(`Development OTP: ${response.developmentOtp}`);
+  };
+
+  const completeOtp = async (event) => {
+    event.preventDefault();
+    setMessage('');
+    const response = await fetch('/api/skill-test/otp/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(lookup)
+    }).then(r => r.json());
+    if (!response.success) return setMessage(response.message);
+    setLookupToken(response.lookupToken);
+    setLookupResult(response.registration);
+  };
+
+  const ticketUrl = (registration) => {
+    if (!registration?.internalId) return '';
+    return `/api/skill-test/registrations/${registration.internalId}/hall-ticket`;
+  };
+
+  const downloadTicket = (registration, token) => {
+    if (!registration?.internalId) return;
+    fetch(ticketUrl(registration), { headers: { 'X-Hall-Ticket-Token': token } })
+      .then(async response => {
+        if (!response.ok) throw new Error((await response.json()).message || 'Unable to download Hall Ticket.');
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${registration.hallTicketNumber || 'hall-ticket'}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      })
+      .catch(error => setMessage(error.message));
+  };
+
+  const shareWhatsApp = (registration) => {
+    const text = `Hello!\n\nMy NKSKILLEDGE Skill Assessment Test registration has been successfully completed.\n\nStudent Name: ${registration.studentName || registration.studentFullName}\nRegistration ID: ${registration.publicRegistrationId}\nHall Ticket Number: ${registration.hallTicketNumber}\nExamination Date: ${registration.examinationDate}\nExamination Time: ${registration.examinationTime || 'As assigned'}\n\nExamination Centre:\nNKSKILLEDGE Pvt. Ltd. Office,\nNear Gobade Hospital, Sakoli,\nDistrict Bhandara, Maharashtra - 441802.\n\nHall Ticket: ${window.location.origin}${ticketUrl(registration)}\n\nThank you!\nNKSKILLEDGE Pvt. Ltd.\nShaping Skills, Building Futures.`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+  };
+
+  if (view === 'verify') {
+    return (
+      <section className="skill-page">
+        <div className="skill-card verify-card">
+          {verification?.valid ? (
+            <>
+              <CheckCircle2 size={48} />
+              <h1>VALID HALL TICKET</h1>
+              <p>{verification.maskedStudentName}</p>
+              <p>Examination Date: {verification.examinationDate}</p>
+              <p>Status: {verification.status}</p>
+            </>
+          ) : <><ShieldCheck size={48} /><h1>HALL TICKET NOT VALID</h1><p>The ticket could not be verified.</p></>}
+        </div>
+        <style>{skillStyles}</style>
+      </section>
+    );
+  }
+
+  if (view === 'check') {
+    return (
+      <section className="skill-page check-page">
+        <div className="skill-card">
+          <p className="skill-eyebrow">HALL TICKET SERVICES</p>
+          <h1>CHECK YOUR HALL TICKET</h1>
+          <p>Enter your registration details to retrieve your NKSKILLEDGE Skill Assessment Hall Ticket.</p>
+          {message && <div className="skill-alert">{message}</div>}
+          {!lookupResult ? (
+            <>
+              {!otpStep ? (
+                <form className="skill-form" onSubmit={requestOtp}>
+                  <label>Registration ID<input value={lookup.registrationId} onChange={e => setLookup({ ...lookup, registrationId: e.target.value })} required /></label>
+                  <label>Registered Mobile Number<input inputMode="numeric" maxLength="10" value={lookup.mobile} onChange={e => setLookup({ ...lookup, mobile: e.target.value })} required /></label>
+                  <button className="skill-primary" type="submit">SEND OTP</button>
+                </form>
+              ) : (
+                <form className="skill-form" onSubmit={completeOtp}>
+                  <label>One-time Password<input inputMode="numeric" maxLength="6" value={lookup.otp} onChange={e => setLookup({ ...lookup, otp: e.target.value })} required /></label>
+                  <button className="skill-primary" type="submit">VERIFY OTP</button>
+                </form>
+              )}
+            </>
+          ) : (
+            <div className="skill-result">
+              <h2>{lookupResult.studentName}</h2>
+              <p><b>Registration ID:</b> {lookupResult.publicRegistrationId}</p>
+              <p><b>Hall Ticket Number:</b> {lookupResult.hallTicketNumber}</p>
+              <p><b>Examination Date:</b> {lookupResult.examinationDate}</p>
+              <p><b>Examination Time:</b> {lookupResult.examinationTime || 'As assigned'}</p>
+              <p><b>Examination Mode:</b> OFFLINE</p>
+              <p><b>Examination Venue:</b> {DEFAULT_VENUE}</p>
+              <p><b>Payment Status:</b> {lookupResult.paymentStatus}</p>
+              <button className="skill-primary" onClick={() => downloadTicket(lookupResult, lookupToken)}><Download size={16} /> DOWNLOAD HALL TICKET</button>
+            </div>
+          )}
+        </div>
+        <style>{skillStyles}</style>
+      </section>
+    );
+  }
+
+  if (view === 'success') {
+    return (
+      <section className="skill-page">
+        <div className="skill-card success-card">
+          <CheckCircle2 size={54} />
+          <p className="skill-eyebrow">REGISTRATION SUCCESSFUL!</p>
+          <h1>Congratulations!</h1>
+          <p>Your NKSKILLEDGE Skill Assessment Test registration is confirmed.</p>
+          {message && <div className="skill-alert">{message}</div>}
+          <div className="success-grid">
+            <p><b>Registration ID</b><span>{success.publicRegistrationId}</span></p>
+            <p><b>Hall Ticket Number</b><span>{success.hallTicketNumber}</span></p>
+            <p><b>Registration Fee</b><span>₹99</span></p>
+            <p><b>Payment Status</b><span>PAID</span></p>
+            <p><b>Examination Date</b><span>{success.examinationDate}</span></p>
+            <p><b>Examination Time</b><span>{success.examinationTime || 'As assigned'}</span></p>
+          </div>
+          <p><b>Examination Mode:</b> OFFLINE</p>
+          <p><b>Examination Venue:</b><br />{DEFAULT_VENUE}</p>
+          <div className="skill-actions">
+            <button className="skill-primary" onClick={() => downloadTicket(success, lookupToken)}><Download size={18} /> DOWNLOAD HALL TICKET</button>
+            <button className="skill-secondary" onClick={() => shareWhatsApp(success)}>SHARE ON WHATSAPP</button>
+            <button className="skill-secondary" onClick={() => { window.location.pathname = '/check-hall-ticket'; }}>CHECK HALL TICKET</button>
+          </div>
+        </div>
+        <style>{skillStyles}</style>
+      </section>
+    );
+  }
+
+  if (view === 'manual-payment') {
+    const whatsappText = `Hello NKSKILLEDGE, I made a manual Razorpay payment for my Skill Assessment Test registration.\nApplication Number: ${manualPayment?.applicationNumber}\nRazorpay Payment ID: `;
+    return (
+      <section className="skill-page">
+        <div className="skill-card success-card">
+          <WalletCards size={48} />
+          <p className="skill-eyebrow">REGISTRATION SAVED - PAYMENT PENDING</p>
+          <h1>Complete Manual Payment</h1>
+          <p>Your application is saved but not confirmed. Pay exactly ₹99 using the Razorpay link, then send the Razorpay Payment ID for manual verification.</p>
+          <div className="success-grid">
+            <p><b>Application Number</b><span>{manualPayment?.applicationNumber}</span></p>
+            <p><b>Payment Status</b><span>PENDING</span></p>
+          </div>
+          <div className="skill-alert">This payment link is not connected to your registration. Payment will not be auto-verified, and no Hall Ticket will be issued until an administrator verifies it.</div>
+          <div className="skill-actions">
+            <a className="skill-primary" href={manualPayment?.paymentUrl} target="_blank" rel="noreferrer">OPEN RAZORPAY.ME - PAY ₹99</a>
+            <a className="skill-secondary" href={`https://wa.me/917498784109?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noreferrer">SEND PAYMENT ID FOR VERIFICATION</a>
+          </div>
+        </div>
+        <style>{skillStyles}</style>
+      </section>
+    );
+  }
+
+  if (view === 'register') {
+    return (
+      <section className="skill-page register-page">
+        <div className="skill-card register-card">
+          <button className="skill-back" onClick={() => setView('landing')}>← Back</button>
+          <p className="skill-eyebrow">₹99 REGISTRATION</p>
+          <h1>SKILL ASSESSMENT REGISTRATION</h1>
+          {message && <div className="skill-alert">{message}</div>}
+          <form className="skill-form" onSubmit={startRegistration}>
+            <fieldset><legend>Personal Information</legend>
+              <label>Student Full Name *<input name="studentFullName" value={form.studentFullName} onChange={update} required /></label>
+              <label>Father's Name *<input name="fatherName" value={form.fatherName} onChange={update} required /></label>
+              <label>Mother's Name *<input name="motherName" value={form.motherName} onChange={update} required /></label>
+              <label>Date of Birth *<input name="dateOfBirth" type="date" value={form.dateOfBirth} onChange={update} required /></label>
+              <label>Gender *<select name="gender" value={form.gender} onChange={update} required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></label>
+              <label>Student Mobile Number *<input name="studentMobile" inputMode="numeric" maxLength="10" value={form.studentMobile} onChange={update} required /></label>
+              <label>WhatsApp Number<input name="whatsappNumber" inputMode="numeric" maxLength="10" value={form.whatsappNumber} onChange={update} /></label>
+              <label>Email Address *<input name="emailAddress" type="email" value={form.emailAddress} onChange={update} required /></label>
+              <label>Student Photograph (JPG/PNG, optional)<input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" onChange={handlePhoto} /></label>
+            </fieldset>
+            <fieldset><legend>Address Information</legend>
+              <label>Village / City *<input name="villageCity" value={form.villageCity} onChange={update} required /></label>
+              <label>Taluka *<input name="taluka" value={form.taluka} onChange={update} required /></label>
+              <label>District *<input name="district" value={form.district} onChange={update} required /></label>
+              <label>State *<input name="state" value={form.state} onChange={update} required /></label>
+              <label>PIN Code *<input name="pinCode" inputMode="numeric" maxLength="6" value={form.pinCode} onChange={update} required /></label>
+              <label>Complete Residential Address *<textarea name="completeAddress" value={form.completeAddress} onChange={update} required /></label>
+            </fieldset>
+            <fieldset><legend>Educational Information</legend>
+              <label>Current Education Level *<select name="educationLevel" value={form.educationLevel} onChange={update} required><option value="">Select</option>{['5th-8th Standard','9th-10th Standard','11th-12th Standard','Diploma','Undergraduate','Postgraduate','Other'].map(v => <option key={v}>{v}</option>)}</select></label>
+              <label>Current Class / Year / Semester *<input name="currentClassYear" value={form.currentClassYear} onChange={update} required /></label>
+              <label>Branch / Stream *<select name="branchStream" value={form.branchStream} onChange={update} required><option value="">Select</option>{['Computer Science','Information Technology','Computer Technology','Mechanical Engineering','Civil Engineering','Electrical Engineering','Electronics Engineering','Science','Commerce','Arts','Other'].map(v => <option key={v}>{v}</option>)}</select></label>
+              <label>School / College / Institute Name *<input name="schoolCollegeName" value={form.schoolCollegeName} onChange={update} required /></label>
+              <label>Board / University<input name="boardUniversity" value={form.boardUniversity} onChange={update} /></label>
+              <label>Passing / Expected Graduation Year<input name="passingYear" value={form.passingYear} onChange={update} /></label>
+              <label>Current Academic Status *<input name="currentAcademicStatus" value={form.currentAcademicStatus} onChange={update} required /></label>
+              <div className="interest-group"><b>Student Interests *</b>{['Programming','Web Development','App Development','Artificial Intelligence','Machine Learning','Cyber Security','Data Analytics','IoT','Robotics','Electronics','Mechanical Design','Civil Engineering','Digital Marketing','Other'].map(interest => <label key={interest}><input type="checkbox" checked={form.studentInterests.includes(interest)} onChange={() => toggleInterest(interest)} /> {interest}</label>)}</div>
+            </fieldset>
+            <fieldset><legend>Parent / Guardian Information</legend>
+              <label>Parent / Guardian Full Name *<input name="guardianName" value={form.guardianName} onChange={update} required /></label>
+              <label>Relationship with Student *<input name="guardianRelationship" value={form.guardianRelationship} onChange={update} required /></label>
+              <label>Parent / Guardian Mobile Number *<input name="guardianMobile" inputMode="numeric" maxLength="10" value={form.guardianMobile} onChange={update} required /></label>
+              <label>Alternate Contact Number<input name="alternateContact" inputMode="numeric" maxLength="10" value={form.alternateContact} onChange={update} /></label>
+            </fieldset>
+            <fieldset><legend>Examination Information</legend>
+              <p><b>Examination Mode:</b> OFFLINE</p>
+              <p><b>Examination Centre:</b> {DEFAULT_VENUE}</p>
+              <label>Preferred Examination Session *<select name="sessionId" value={form.sessionId} onChange={e => setForm(current => ({ ...current, sessionId: e.target.value, preferredExaminationDate: sessions.find(s => s._id === e.target.value)?.examinationDate || '', preferredTimeSlot: '' }))} required><option value="">Select session</option>{sessions.map(session => <option key={session._id} value={session._id}>{session.title} - {session.examinationDate}</option>)}</select></label>
+              <label>Preferred Examination Date *<input name="preferredExaminationDate" value={form.preferredExaminationDate} readOnly required /></label>
+              {selectedSession?.timeSlots?.length > 0 && <label>Preferred Time Slot *<select name="preferredTimeSlot" value={form.preferredTimeSlot} onChange={update} required><option value="">Select time slot</option>{selectedSession.timeSlots.map(slot => <option key={slot.id} value={slot.id} disabled={slot.capacity && (slot.registeredCount || 0) >= slot.capacity}>{slot.time}</option>)}</select></label>}
+            </fieldset>
+            <fieldset><legend>Consent</legend>
+              <label className="consent"><input type="checkbox" name="consentInformationCorrect" checked={form.consentInformationCorrect} onChange={update} required /> I confirm that the information provided above is correct.</label>
+              <label className="consent"><input type="checkbox" name="consentTerms" checked={form.consentTerms} onChange={update} required /> I agree to the examination terms and conditions.</label>
+              <label className="consent"><input type="checkbox" name="consentPrivacy" checked={form.consentPrivacy} onChange={update} required /> I consent to processing my personal information for registration and examination purposes.</label>
+              <label className="consent"><input type="checkbox" name="consentCommunication" checked={form.consentCommunication} onChange={update} required /> I agree to receive registration and examination communications through WhatsApp, SMS or email.</label>
+            </fieldset>
+            <button className="skill-primary pay-button" type="submit" disabled={registering}>{registering ? 'Preparing...' : 'PAY ₹99 & REGISTER'}</button>
+            <button className="skill-secondary pay-button" type="button" disabled={registering} onClick={(event) => startRegistration(event, true)}>
+              {registering ? 'Saving registration...' : 'SAVE REGISTRATION & USE RAZORPAY.ME'}
+            </button>
+            <p className="skill-manual-note">Manual payment remains pending until verified. A Hall Ticket is not generated automatically for Razorpay.me payments.</p>
+          </form>
+        </div>
+        <style>{skillStyles}</style>
+      </section>
+    );
+  }
+
+  return (
+    <section className="skill-page landing-page">
+      <div className="landing-hero">
+        <p className="skill-eyebrow">NKSKILLEDGE EDUCATION PORTAL</p>
+        <h1>NKSKILLEDGE SKILL ASSESSMENT TEST</h1>
+        <h2>Discover Your Skills. Identify Your Interests. Build Your Future.</h2>
+        <div className="skill-highlights">
+          {['Online Registration','₹99 Only','Skill Evaluation','Interest Identification','Career Guidance','Performance-Based Assessment','Digital Hall Ticket','Instant Confirmation'].map(item => <span key={item}><CheckCircle2 size={16} /> {item}</span>)}
+        </div>
+        <div className="landing-actions">
+          <button className="skill-primary" onClick={() => setView('register')}>REGISTER NOW - ₹99</button>
+          <button className="skill-secondary" onClick={() => setView('check')}>CHECK HALL TICKET</button>
+        </div>
+      </div>
+      <div className="skill-card exam-card">
+        <div className="exam-stats">
+          <div><WalletCards /><b>₹99</b><span>Registration Fee</span></div>
+          <div><Users /><b>OFFLINE</b><span>Examination Mode</span></div>
+          <div><CalendarDays /><b>ASSIGNED SESSION</b><span>Choose an Available Date</span></div>
+        </div>
+        <p><MapPin size={20} /><b>Examination Venue</b></p>
+        <p>{DEFAULT_VENUE}</p>
+      </div>
+      <style>{skillStyles}</style>
+    </section>
+  );
+}
+
+const skillStyles = `
+.skill-page{min-height:100vh;padding:120px 20px 64px;background:linear-gradient(135deg,#07152f 0%,#0b2760 55%,#087d9f 100%);color:#fff;font-family:Inter,system-ui,sans-serif}.landing-page{display:flex;flex-direction:column;align-items:center}.landing-hero{max-width:1120px;text-align:center}.skill-eyebrow{color:#67e8f9;font-weight:800;letter-spacing:.12em}.landing-hero h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1.02;margin:12px 0}.landing-hero h2{font-weight:500;color:#dbeafe}.skill-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:32px 0}.skill-highlights span{display:flex;align-items:center;gap:8px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(103,232,249,.22);border-radius:12px;text-align:left}.landing-actions,.skill-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.skill-primary,.skill-secondary,.skill-back{border-radius:10px;padding:14px 18px;font-weight:800;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.skill-primary{background:linear-gradient(135deg,#1677ff,#06b6d4);color:#fff}.skill-secondary{background:#fff;color:#0b2760}.skill-back{background:transparent;color:#67e8f9;padding:0}.skill-card{max-width:1120px;width:100%;margin:24px auto;background:rgba(255,255,255,.96);color:#0f172a;border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.exam-card{margin-top:40px}.exam-card>p{display:flex;gap:8px}.exam-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.exam-stats div{display:flex;flex-direction:column;align-items:center;padding:18px;background:#eff6ff;border-radius:12px}.exam-stats b{font-size:1.2rem}.exam-stats span{color:#64748b}.register-page,.check-page{padding-top:110px}.register-card{max-width:980px}.skill-form{display:grid;gap:16px}.skill-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:1px solid #dbeafe;border-radius:12px;padding:18px}.skill-form legend{font-weight:800;color:#0b2760}.skill-form label{display:flex;flex-direction:column;gap:7px;font-weight:700}.skill-form input,.skill-form select,.skill-form textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:#fff}.skill-form textarea{min-height:82px}.interest-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.interest-group b{grid-column:1/-1}.interest-group label{flex-direction:row;align-items:center}.interest-group input,.consent input{width:auto}.skill-form .consent{grid-column:1/-1;flex-direction:row;align-items:flex-start}.skill-alert{padding:12px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;margin:14px 0}.pay-button{width:100%;font-size:1.05rem}.skill-manual-note{margin:-8px 0 0;color:#475569;text-align:center;font-size:.9rem}.success-card{text-align:center;max-width:780px}.success-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left}.success-grid p{display:flex;justify-content:space-between;background:#f1f5f9;padding:12px;border-radius:8px}.verify-card{text-align:center}.check-page .skill-card{max-width:720px}.skill-result{text-align:left}.skill-actions{margin-top:20px}@media(max-width:760px){.skill-page{padding:92px 12px 40px}.skill-highlights{grid-template-columns:repeat(2,1fr)}.exam-stats,.skill-form fieldset,.success-grid{grid-template-columns:1fr}.interest-group{grid-template-columns:1fr}.landing-actions,.skill-actions{flex-direction:column}.landing-actions button,.skill-actions button,.skill-actions a{width:100%}.skill-card{padding:18px}.skill-highlights span{font-size:.86rem}}
+`;

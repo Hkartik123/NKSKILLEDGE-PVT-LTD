@@ -14,6 +14,7 @@ import Legal from './pages/Legal';
 import InternshipDemoRegistration from './pages/InternshipDemoRegistration';
 import SeatReservation from './pages/SeatReservation';
 import CodeArena from './pages/CodeArena';
+import SkillTestPortal from './pages/SkillTestPortal';
 
 import AdminLogin from './admin/AdminLogin';
 import AdminDashboard from './admin/AdminDashboard';
@@ -207,7 +208,9 @@ export default function App() {
   const isInternshipDemoRoute = window.location.pathname === '/internship-demo';
   const isSeatReservationRoute = window.location.pathname === '/reserve-seat';
   const isCodeArenaRoute = window.location.pathname === '/code-arena';
-  const isPremiumHome = !isInternshipDemoRoute && !isSeatReservationRoute && !isCodeArenaRoute;
+  const isSkillTestRoute = ['/skill-test', '/skill-test/register', '/check-hall-ticket'].includes(window.location.pathname)
+    || window.location.pathname.startsWith('/verify-hall-ticket/');
+  const isPremiumHome = !isInternshipDemoRoute && !isSeatReservationRoute && !isCodeArenaRoute && !isSkillTestRoute;
   const handlePublicNavigation = (event) => {
     const link = event.target.closest('a[href^="#"]');
     if (isCodeArenaRoute && link?.closest('.navbar-wrapper, .mobile-drawer')) {
@@ -256,6 +259,8 @@ export default function App() {
           <main id="main-content">
             {isInternshipDemoRoute ? (
               <InternshipDemoRegistration />
+            ) : isSkillTestRoute ? (
+              <SkillTestPortal />
             ) : isSeatReservationRoute ? (
               <SeatReservation programs={programs} />
             ) : isCodeArenaRoute ? (

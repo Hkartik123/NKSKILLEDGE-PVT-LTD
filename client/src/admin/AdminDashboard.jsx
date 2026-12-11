@@ -18,6 +18,7 @@ import EventsCMS from './components/EventsCMS';
 import FaqsCMS from './components/FaqsCMS';
 import BranchesCMS from './components/BranchesCMS';
 import InternshipDemoRegistrations from './InternshipDemoRegistrations';
+import SkillTestManagement from './SkillTestManagement';
 
 export default function AdminDashboard({ user, token, onLogout, onRefreshData, themePreference = 'system', onThemeChange }) {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -928,6 +929,12 @@ export default function AdminDashboard({ user, token, onLogout, onRefreshData, t
             >
               <BookOpen size={18} /> Internship Demo Registrations
             </button>
+            <button
+              className={`sidebar-nav-btn ${activeTab === 'skill-test' ? 'active' : ''}`}
+              onClick={() => setActiveTab('skill-test')}
+            >
+              <ShieldCheck size={18} /> Skill Test Management
+            </button>
           </div>
 
           <div className="sidebar-group">
@@ -1330,6 +1337,10 @@ export default function AdminDashboard({ user, token, onLogout, onRefreshData, t
 
           {activeTab === 'internship-demos' && (
             <InternshipDemoRegistrations token={token} />
+          )}
+
+          {activeTab === 'skill-test' && (
+            <SkillTestManagement token={token} />
           )}
 
           {/* TAB 4: INTERNSHIPS */}
