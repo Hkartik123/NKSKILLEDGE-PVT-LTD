@@ -73,25 +73,12 @@ async function audit(action, actorId, details = {}) {
 function validateRegistration(body) {
   const required = [
     ['studentFullName', 'Student full name'],
-    ['fatherName', "Father's name"],
-    ['motherName', "Mother's name"],
-    ['dateOfBirth', 'Date of birth'],
-    ['gender', 'Gender'],
-    ['studentMobile', 'Student mobile number'],
-    ['emailAddress', 'Email address'],
     ['villageCity', 'Village / City'],
-    ['taluka', 'Taluka'],
     ['district', 'District'],
-    ['state', 'State'],
-    ['pinCode', 'PIN code'],
-    ['completeAddress', 'Complete residential address'],
     ['educationLevel', 'Current education level'],
-    ['currentClassYear', 'Current class / year / semester'],
-    ['branchStream', 'Branch / stream'],
+    ['currentClassYear', 'Current class / standard'],
     ['schoolCollegeName', 'School / college name'],
-    ['currentAcademicStatus', 'Current academic status'],
     ['guardianName', 'Parent / guardian name'],
-    ['guardianRelationship', 'Guardian relationship'],
     ['guardianMobile', 'Guardian mobile number'],
     ['sessionId', 'Examination session']
   ];
@@ -99,13 +86,14 @@ function validateRegistration(body) {
   for (const [key, label] of required) {
     if (!safeText(body[key])) return `${label} is required`;
   }
-  if (!mobilePattern.test(String(body.studentMobile).replace(/\D/g, '').slice(-10))) return 'Enter a valid 10-digit student mobile number';
   if (!mobilePattern.test(String(body.guardianMobile).replace(/\D/g, '').slice(-10))) return 'Enter a valid 10-digit guardian mobile number';
-  if (!emailPattern.test(safeText(body.emailAddress))) return 'Enter a valid email address';
-  if (!/^\d{6}$/.test(String(body.pinCode))) return 'Enter a valid 6-digit PIN code';
-  if (!Array.isArray(body.studentInterests) || body.studentInterests.length === 0) return 'Select at least one student interest';
-  if (!body.consentInformationCorrect || !body.consentTerms || !body.consentPrivacy || !body.consentCommunication) {
-    return 'All consent confirmations are required';
+  if (safeText(body.studentMobile) && !mobilePattern.test(String(body.studentMobile).replace(/\D/g, '').slice(-10))) {
+    return 'Enter a valid 10-digit student mobile number';
+  }
+  if (safeText(body.emailAddress) && !emailPattern.test(safeText(body.emailAddress))) return 'Enter a valid email address';
+  if (safeText(body.pinCode) && !/^\d{6}$/.test(String(body.pinCode))) return 'Enter a valid 6-digit PIN code';
+  if (!body.consentInformationCorrect || !body.consentTerms || !body.consentPrivacy) {
+    return 'Parent/guardian confirmation and consent are required';
   }
   if (body.studentPhoto) {
     if (!/^data:image\/(jpeg|png);base64,/i.test(body.studentPhoto)) return 'Student photograph must be JPG or PNG';
@@ -188,7 +176,9 @@ exports.createRegistration = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Preferred examination date is not available.' });
     }
 
-    const mobile = String(req.body.studentMobile).replace(/\D/g, '').slice(-10);
+    const studentMobile = String(req.body.studentMobile || '').replace(/\D/g, '').slice(-10);
+    const guardianMobile = String(req.body.guardianMobile || '').replace(/\D/g, '').slice(-10);
+    const mobile = studentMobile || guardianMobile;
     const duplicate = await SkillTestRegistration.findOne({ studentMobile: mobile, sessionId: session._id });
     if (duplicate) return res.status(409).json({ success: false, message: 'A registration already exists for this mobile number and session.' });
 
@@ -222,20 +212,20 @@ exports.createRegistration = async (req, res) => {
       boardUniversity: safeText(req.body.boardUniversity),
       passingYear: safeText(req.body.passingYear),
       currentAcademicStatus: safeText(req.body.currentAcademicStatus),
-      studentInterests: req.body.studentInterests,
+      studentInterests: Array.isArray(req.body.studentInterests) ? req.body.studentInterests : [],
       guardianName: safeText(req.body.guardianName),
       guardianRelationship: safeText(req.body.guardianRelationship),
-      guardianMobile: String(req.body.guardianMobile).replace(/\D/g, '').slice(-10),
+      guardianMobile,
       alternateContact: safeText(req.body.alternateContact).replace(/\D/g, '').slice(-10),
       sessionId: session._id,
       preferredExaminationDate: session.examinationDate,
       preferredTimeSlot: selectedSlot ? selectedSlot.id : '',
       examinationTime: selectedSlot?.time || '',
       venue: session.venue || DEFAULT_VENUE,
-      consentInformationCorrect: true,
-      consentTerms: true,
-      consentPrivacy: true,
-      consentCommunication: true,
+      consentInformationCorrect: req.body.consentInformationCorrect === true,
+      consentTerms: req.body.consentTerms === true,
+      consentPrivacy: req.body.consentPrivacy === true,
+      consentCommunication: req.body.consentCommunication === true,
       registrationDate: now.toISOString()
     });
 
