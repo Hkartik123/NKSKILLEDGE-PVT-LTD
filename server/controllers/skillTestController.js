@@ -254,7 +254,7 @@ exports.createRegistration = async (req, res) => {
       applicationNumber,
       razorpayOrderId: order?.id || '',
       paymentMethod: manualPayment ? 'RAZORPAY_ME' : 'RAZORPAY_CHECKOUT',
-      manualPaymentUrl: manualPayment ? 'https://razorpay.me/@nkskilledge' : '',
+      manualPaymentUrl: manualPayment ? 'https://rzp.io/rzp/SEPliTH' : '',
       status: 'PENDING',
       amount,
       currency: 'INR',
@@ -270,7 +270,7 @@ exports.createRegistration = async (req, res) => {
     res.status(201).json({
       success: true,
       manualPayment,
-      ...(manualPayment ? { paymentUrl: 'https://razorpay.me/@nkskilledge' } : { keyId: process.env.RAZORPAY_KEY_ID }),
+      ...(manualPayment ? { paymentUrl: 'https://rzp.io/rzp/SEPliTH' } : { keyId: process.env.RAZORPAY_KEY_ID }),
       amount,
       currency: 'INR',
       ...(order ? { orderId: order.id } : {}),
@@ -762,7 +762,7 @@ exports.adminReconcileManualPayment = async (req, res) => {
 
     const paymentRecord = await SkillTestPayment.findOne({ registrationId: registration._id });
     if (!paymentRecord || paymentRecord.paymentMethod !== 'RAZORPAY_ME' || paymentRecord.status !== 'PENDING') {
-      return res.status(409).json({ success: false, message: 'This registration is not awaiting manual Razorpay.me reconciliation.' });
+      return res.status(409).json({ success: false, message: 'This registration is not awaiting manual payment reconciliation.' });
     }
     const usedPayment = await SkillTestPayment.findOne({ razorpayPaymentId: paymentId });
     if (usedPayment) return res.status(409).json({ success: false, message: 'This Razorpay Payment ID has already been reconciled.' });

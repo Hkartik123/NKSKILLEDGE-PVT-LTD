@@ -156,7 +156,7 @@ export default function SkillTestManagement({ token }) {
                     <td>{registration.hallTicketNumber || '-'}<small>{ticket?.status || '-'}</small></td>
                     <td>
                       {registration.paymentStatus === 'PAID' && <button className="table-icon-btn" title="Regenerate Hall Ticket" onClick={() => regenerate(registration._id)}>↻</button>}
-                      {registration.paymentStatus !== 'PAID' && payment?.paymentMethod === 'RAZORPAY_ME' && <button className="table-icon-btn" title="Reconcile manually verified Razorpay.me payment" onClick={() => reconcileManualPayment(registration)}>Verify payment</button>}
+                      {registration.paymentStatus !== 'PAID' && payment?.paymentMethod === 'RAZORPAY_ME' && <button className="table-icon-btn" title="Reconcile manually verified Razorpay payment" onClick={() => reconcileManualPayment(registration)}>Verify payment</button>}
                       {ticket && ticket.status === 'ACTIVE' && <button className="table-icon-btn" title="Revoke Hall Ticket" onClick={() => revoke(ticket._id)}><ShieldOff size={15} /></button>}
                     </td>
                   </tr>

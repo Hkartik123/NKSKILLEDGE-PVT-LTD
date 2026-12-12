@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CalendarDays, CheckCircle2, Download, MapPin, ShieldCheck, Users, WalletCards } from 'lucide-react';
 
 const DEFAULT_VENUE = 'NKSKILLEDGE Pvt. Ltd. Office, Near Gobade Hospital, Sakoli, District Bhandara, Maharashtra - 441802.';
-const RAZORPAY_MANUAL_PAYMENT_URL = 'https://razorpay.me/@nkskilledge';
+const RAZORPAY_MANUAL_PAYMENT_URL = 'https://rzp.io/rzp/SEPliTH';
 
 const PREVIEW_SESSIONS = [
   { _id: 'planned-2026-12-28', title: 'Skill Assessment', examinationDate: '2026-12-28', timeSlots: [{ id: 'full-day', time: '10:00 AM - 05:00 PM' }] },
@@ -359,15 +359,15 @@ export default function SkillTestPortal() {
           <p className="skill-eyebrow">{manualPayment?.savedToServer ? 'REGISTRATION SAVED - PAYMENT PENDING' : 'MANUAL REGISTRATION - NOT YET SUBMITTED'}</p>
           <h1>Complete Manual Payment</h1>
           <p>{manualPayment?.savedToServer
-            ? 'Your application is saved but not confirmed. Pay exactly ₹99 using the Razorpay link, then send the Razorpay Payment ID for manual verification.'
-            : 'The online registration service is unavailable, so your form has not been saved online. Pay exactly ₹99 on Razorpay.me, then send your registration details and payment ID on WhatsApp for manual verification.'}</p>
+            ? 'Your application is saved but not confirmed. Pay ₹99 on the fixed-price payment page, then send the Razorpay Payment ID for manual verification.'
+            : 'The online registration service is unavailable, so your form has not been saved online. Pay ₹99 on the fixed-price payment page, then send your registration details and payment ID on WhatsApp for manual verification.'}</p>
           <div className="success-grid">
             <p><b>{manualPayment?.savedToServer ? 'Application Number' : 'Temporary Reference'}</b><span>{reference}</span></p>
             <p><b>Payment Status</b><span>PENDING</span></p>
           </div>
-          <div className="manual-payment-info" role="note">Razorpay.me lets you enter the amount; enter exactly ₹99. Payment is not automatically linked to this form. Your registration and Hall Ticket remain pending until an administrator checks your WhatsApp details and verifies the payment.</div>
+          <div className="manual-payment-info" role="note">The payment page charges a fixed ₹99. Payment is not automatically linked to this form. Your registration and Hall Ticket remain pending until an administrator checks your WhatsApp details and verifies the payment.</div>
           <div className="skill-actions">
-            <a className="skill-primary" href={manualPayment?.paymentUrl} target="_blank" rel="noreferrer">OPEN RAZORPAY.ME - ENTER ₹99</a>
+            <a className="skill-primary" href={manualPayment?.paymentUrl} target="_blank" rel="noreferrer">OPEN PAYMENT PAGE - PAY ₹99</a>
             <a className="skill-secondary" href={`https://wa.me/917498784109?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noreferrer">SEND DETAILS & PAYMENT ID ON WHATSAPP</a>
           </div>
         </div>
@@ -444,7 +444,7 @@ export default function SkillTestPortal() {
             <button className="skill-secondary pay-button" type="button" disabled={registering || sessionsStatus === 'loading'} onClick={(event) => startRegistration(event, true)}>
               {registering ? 'Saving registration...' : schedulePreview ? 'CONTINUE TO ₹99 PAYMENT' : 'SAVE REGISTRATION & USE RAZORPAY.ME'}
             </button>
-            <p className="skill-manual-note">{schedulePreview ? 'Pay ₹99 on Razorpay.me and send the payment ID with your details on WhatsApp. Manual verification is required.' : 'Manual payment remains pending until verified. A Hall Ticket is not generated automatically for Razorpay.me payments.'}</p>
+            <p className="skill-manual-note">{schedulePreview ? 'Pay ₹99 using the fixed-price payment page, then send the payment ID with your details on WhatsApp for manual verification.' : 'Manual payment remains pending until verified. A Hall Ticket is not generated automatically for manual payments.'}</p>
           </form>
         </div>
         <style>{skillStyles}</style>
