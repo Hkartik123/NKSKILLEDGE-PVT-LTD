@@ -3,6 +3,18 @@ import { CalendarDays, CheckCircle2, Download, MapPin, ShieldCheck, Users, Walle
 
 const DEFAULT_VENUE = 'NKSKILLEDGE Pvt. Ltd. Office, Near Gobade Hospital, Sakoli, District Bhandara, Maharashtra - 441802.';
 
+const PREVIEW_SESSIONS = [
+  { _id: 'planned-2026-12-28', title: 'Skill Assessment', examinationDate: '2026-12-28', timeSlots: [{ id: 'full-day', time: '10:00 AM - 05:00 PM' }] },
+  { _id: 'planned-2026-12-29', title: 'Skill Assessment', examinationDate: '2026-12-29', timeSlots: [{ id: 'full-day', time: '10:00 AM - 05:00 PM' }] }
+];
+
+function formatExamDate(value) {
+  const date = new Date(`${String(value).slice(0, 10)}T12:00:00`);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
 const initialForm = {
   studentFullName: '', fatherName: '', motherName: '', dateOfBirth: '', gender: '',
   studentMobile: '', whatsappNumber: '', emailAddress: '', studentPhoto: '',
@@ -165,7 +177,9 @@ export default function SkillTestPortal() {
     }
   };
 
-  const selectedSession = sessions.find(session => session._id === form.sessionId);
+  const schedulePreview = sessionsStatus === 'error' || sessionsStatus === 'empty';
+  const visibleSessions = sessionsStatus === 'ready' ? sessions : schedulePreview ? PREVIEW_SESSIONS : [];
+  const selectedSession = visibleSessions.find(session => session._id === form.sessionId);
 
   const requestOtp = async (event) => {
     event.preventDefault();
@@ -387,11 +401,10 @@ export default function SkillTestPortal() {
               <p className="skill-section-help">List se available session chunein. Examination date apne aap dikh jayegi.</p>
               <p><b>Examination Mode:</b> OFFLINE</p>
               <p><b>Examination Centre:</b> {DEFAULT_VENUE}</p>
-              <label>Preferred Examination Session *<select name="sessionId" value={form.sessionId} onChange={e => setForm(current => ({ ...current, sessionId: e.target.value, preferredExaminationDate: sessions.find(s => s._id === e.target.value)?.examinationDate || '', preferredTimeSlot: '' }))} required disabled={sessionsStatus !== 'ready'}><option value="">{sessionsStatus === 'loading' ? 'Loading sessions...' : sessionsStatus === 'error' ? 'Sessions unavailable' : sessionsStatus === 'empty' ? 'No sessions available' : 'Choose an available session'}</option>{sessions.map(session => <option key={session._id} value={session._id}>{session.title} - {session.examinationDate}</option>)}</select></label>
-              {sessionsStatus === 'error' && <div className="skill-session-status" role="alert"><span>Exam dates could not load right now. Please try again shortly.</span><button type="button" className="skill-retry" onClick={loadSessions} disabled={sessionsStatus === 'loading'}>Try again</button></div>}
-              {sessionsStatus === 'empty' && <p className="skill-session-status">No exam sessions are open yet. Please check back soon or contact NKSKILLEDGE.</p>}
-              <label>Preferred Examination Date *<input name="preferredExaminationDate" value={form.preferredExaminationDate} readOnly required /></label>
-              {selectedSession?.timeSlots?.length > 0 && <label>Preferred Time Slot *<select name="preferredTimeSlot" value={form.preferredTimeSlot} onChange={update} required><option value="">Select time slot</option>{selectedSession.timeSlots.map(slot => <option key={slot.id} value={slot.id} disabled={slot.capacity && (slot.registeredCount || 0) >= slot.capacity}>{slot.time}</option>)}</select></label>}
+              <label>Preferred Examination Session *<select name="sessionId" value={form.sessionId} onChange={e => setForm(current => ({ ...current, sessionId: e.target.value, preferredExaminationDate: visibleSessions.find(s => s._id === e.target.value)?.examinationDate || '', preferredTimeSlot: '' }))} required disabled={sessionsStatus === 'loading'}><option value="">{sessionsStatus === 'loading' ? 'Loading exam dates...' : 'Choose your exam date'}</option>{visibleSessions.map(session => <option key={session._id} value={session._id}>{formatExamDate(session.examinationDate)} | {session.timeSlots?.[0]?.time || 'Time to be confirmed'}</option>)}</select></label>
+              {schedulePreview && <div className="skill-session-status" role="status"><span>Planned dates dikh rahe hain. Registration aur payment session service active hone par hi khulenge.</span><button type="button" className="skill-retry" onClick={loadSessions}>Refresh</button></div>}
+              <label>Preferred Examination Date *<input name="preferredExaminationDate" value={formatExamDate(form.preferredExaminationDate)} readOnly required /></label>
+              {selectedSession?.timeSlots?.length > 0 && <label>Preferred Time Slot *{schedulePreview ? <input value={selectedSession.timeSlots[0].time} readOnly /> : <select name="preferredTimeSlot" value={form.preferredTimeSlot} onChange={update} required><option value="">Select time slot</option>{selectedSession.timeSlots.map(slot => <option key={slot.id} value={slot.id} disabled={slot.capacity && (slot.registeredCount || 0) >= slot.capacity}>{slot.time}</option>)}</select>}</label>}
             </fieldset>
             <fieldset><legend>Parent/Guardian Confirmation</legend>
               <p className="skill-section-help">Parent/guardian se padhwa kar ye confirmations tick karwayein.</p>
