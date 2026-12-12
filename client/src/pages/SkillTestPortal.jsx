@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { CalendarDays, CheckCircle2, Download, MapPin, ShieldCheck, Users, WalletCards } from 'lucide-react';
 
 const DEFAULT_VENUE = 'NKSKILLEDGE Pvt. Ltd. Office, Near Gobade Hospital, Sakoli, District Bhandara, Maharashtra - 441802.';
+const RAZORPAY_MANUAL_PAYMENT_URL = 'https://razorpay.me/@nkskilledge';
 
 const PREVIEW_SESSIONS = [
   { _id: 'planned-2026-12-28', title: 'Skill Assessment', examinationDate: '2026-12-28', timeSlots: [{ id: 'full-day', time: '10:00 AM - 05:00 PM' }] },
@@ -115,6 +116,16 @@ export default function SkillTestPortal() {
   const startRegistration = async (event, useManualPayment = false) => {
     event.preventDefault();
     if (useManualPayment && !event.currentTarget.form?.reportValidity()) return;
+    if (useManualPayment && sessionsStatus !== 'ready') {
+      setManualPayment({
+        savedToServer: false,
+        manualReference: `TMP-${Date.now()}`,
+        paymentUrl: RAZORPAY_MANUAL_PAYMENT_URL,
+        registration: form
+      });
+      setView('manual-payment');
+      return;
+    }
     setMessage('');
     setRegistering(true);
     try {
@@ -126,7 +137,7 @@ export default function SkillTestPortal() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Unable to start registration.');
       if (data.manualPayment) {
-        setManualPayment(data);
+        setManualPayment({ ...data, savedToServer: true, registration: form });
         setView('manual-payment');
         return;
       }
@@ -325,22 +336,39 @@ export default function SkillTestPortal() {
   }
 
   if (view === 'manual-payment') {
-    const whatsappText = `Hello NKSKILLEDGE, I made a manual Razorpay payment for my Skill Assessment Test registration.\nApplication Number: ${manualPayment?.applicationNumber}\nRazorpay Payment ID: `;
+    const registration = manualPayment?.registration || {};
+    const reference = manualPayment?.applicationNumber || manualPayment?.manualReference || 'Pending';
+    const timeSlot = selectedSession?.timeSlots?.find(slot => slot.id === registration.preferredTimeSlot)?.time || '10:00 AM - 05:00 PM';
+    const whatsappText = [
+      'Hello NKSKILLEDGE, I paid ₹99 for Skill Assessment registration. Please verify manually.',
+      `Reference: ${reference}`,
+      `Student: ${registration.studentFullName || ''}`,
+      `Class: ${registration.currentClassYear || ''}`,
+      `School: ${registration.schoolCollegeName || ''}`,
+      `District: ${registration.district || ''}`,
+      `Parent/Guardian: ${registration.guardianName || ''}`,
+      `Guardian Mobile: ${registration.guardianMobile || ''}`,
+      `Exam Date: ${formatExamDate(registration.preferredExaminationDate || '')}`,
+      `Time: ${timeSlot}`,
+      'Razorpay Payment ID: '
+    ].join('\n');
     return (
       <section className="skill-page">
         <div className="skill-card success-card">
           <WalletCards size={48} />
-          <p className="skill-eyebrow">REGISTRATION SAVED - PAYMENT PENDING</p>
+          <p className="skill-eyebrow">{manualPayment?.savedToServer ? 'REGISTRATION SAVED - PAYMENT PENDING' : 'MANUAL REGISTRATION - NOT YET SUBMITTED'}</p>
           <h1>Complete Manual Payment</h1>
-          <p>Your application is saved but not confirmed. Pay exactly ₹99 using the Razorpay link, then send the Razorpay Payment ID for manual verification.</p>
+          <p>{manualPayment?.savedToServer
+            ? 'Your application is saved but not confirmed. Pay exactly ₹99 using the Razorpay link, then send the Razorpay Payment ID for manual verification.'
+            : 'The online registration service is unavailable, so your form has not been saved online. Pay exactly ₹99 on Razorpay.me, then send your registration details and payment ID on WhatsApp for manual verification.'}</p>
           <div className="success-grid">
-            <p><b>Application Number</b><span>{manualPayment?.applicationNumber}</span></p>
+            <p><b>{manualPayment?.savedToServer ? 'Application Number' : 'Temporary Reference'}</b><span>{reference}</span></p>
             <p><b>Payment Status</b><span>PENDING</span></p>
           </div>
-          <div className="skill-alert">This payment link is not connected to your registration. Payment will not be auto-verified, and no Hall Ticket will be issued until an administrator verifies it.</div>
+          <div className="manual-payment-info" role="note">Razorpay.me lets you enter the amount; enter exactly ₹99. Payment is not automatically linked to this form. Your registration and Hall Ticket remain pending until an administrator checks your WhatsApp details and verifies the payment.</div>
           <div className="skill-actions">
-            <a className="skill-primary" href={manualPayment?.paymentUrl} target="_blank" rel="noreferrer">OPEN RAZORPAY.ME - PAY ₹99</a>
-            <a className="skill-secondary" href={`https://wa.me/917498784109?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noreferrer">SEND PAYMENT ID FOR VERIFICATION</a>
+            <a className="skill-primary" href={manualPayment?.paymentUrl} target="_blank" rel="noreferrer">OPEN RAZORPAY.ME - ENTER ₹99</a>
+            <a className="skill-secondary" href={`https://wa.me/917498784109?text=${encodeURIComponent(whatsappText)}`} target="_blank" rel="noreferrer">SEND DETAILS & PAYMENT ID ON WHATSAPP</a>
           </div>
         </div>
         <style>{skillStyles}</style>
@@ -401,8 +429,7 @@ export default function SkillTestPortal() {
               <p className="skill-section-help">List se available session chunein. Examination date apne aap dikh jayegi.</p>
               <p><b>Examination Mode:</b> OFFLINE</p>
               <p><b>Examination Centre:</b> {DEFAULT_VENUE}</p>
-              <label>Preferred Examination Session *<select name="sessionId" value={form.sessionId} onChange={e => setForm(current => ({ ...current, sessionId: e.target.value, preferredExaminationDate: visibleSessions.find(s => s._id === e.target.value)?.examinationDate || '', preferredTimeSlot: '' }))} required disabled={sessionsStatus === 'loading'}><option value="">{sessionsStatus === 'loading' ? 'Loading exam dates...' : 'Choose your exam date'}</option>{visibleSessions.map(session => <option key={session._id} value={session._id}>{formatExamDate(session.examinationDate)} | {session.timeSlots?.[0]?.time || 'Time to be confirmed'}</option>)}</select></label>
-              {schedulePreview && <div className="skill-session-status" role="status"><span>Planned dates dikh rahe hain. Registration aur payment session service active hone par hi khulenge.</span><button type="button" className="skill-retry" onClick={loadSessions}>Refresh</button></div>}
+              <label>Preferred Examination Session *<select name="sessionId" value={form.sessionId} onChange={e => setForm(current => ({ ...current, sessionId: e.target.value, preferredExaminationDate: visibleSessions.find(s => s._id === e.target.value)?.examinationDate || '', preferredTimeSlot: schedulePreview ? visibleSessions.find(s => s._id === e.target.value)?.timeSlots?.[0]?.id || '' : '' }))} required disabled={sessionsStatus === 'loading'}><option value="">{sessionsStatus === 'loading' ? 'Loading exam dates...' : 'Choose your exam date'}</option>{visibleSessions.map(session => <option key={session._id} value={session._id}>{formatExamDate(session.examinationDate)} | {session.timeSlots?.[0]?.time || 'Time to be confirmed'}</option>)}</select></label>
               <label>Preferred Examination Date *<input name="preferredExaminationDate" value={formatExamDate(form.preferredExaminationDate)} readOnly required /></label>
               {selectedSession?.timeSlots?.length > 0 && <label>Preferred Time Slot *{schedulePreview ? <input value={selectedSession.timeSlots[0].time} readOnly /> : <select name="preferredTimeSlot" value={form.preferredTimeSlot} onChange={update} required><option value="">Select time slot</option>{selectedSession.timeSlots.map(slot => <option key={slot.id} value={slot.id} disabled={slot.capacity && (slot.registeredCount || 0) >= slot.capacity}>{slot.time}</option>)}</select>}</label>}
             </fieldset>
@@ -413,11 +440,11 @@ export default function SkillTestPortal() {
               <label className="consent"><input type="checkbox" name="consentPrivacy" checked={form.consentPrivacy} onChange={update} required /> My parent/guardian allows NKSKILLEDGE to use these details for this exam.</label>
               <label className="consent"><input type="checkbox" name="consentCommunication" checked={form.consentCommunication} onChange={update} /> Optional: receive exam updates by WhatsApp, SMS or email.</label>
             </fieldset>
-            <button className="skill-primary pay-button" type="submit" disabled={registering || sessionsStatus !== 'ready'}>{registering ? 'Preparing...' : 'PAY ₹99 & REGISTER'}</button>
-            <button className="skill-secondary pay-button" type="button" disabled={registering || sessionsStatus !== 'ready'} onClick={(event) => startRegistration(event, true)}>
-              {registering ? 'Saving registration...' : 'SAVE REGISTRATION & USE RAZORPAY.ME'}
+            {sessionsStatus === 'ready' && <button className="skill-primary pay-button" type="submit" disabled={registering}>{registering ? 'Preparing...' : 'PAY ₹99 & REGISTER'}</button>}
+            <button className="skill-secondary pay-button" type="button" disabled={registering || sessionsStatus === 'loading'} onClick={(event) => startRegistration(event, true)}>
+              {registering ? 'Saving registration...' : schedulePreview ? 'CONTINUE TO ₹99 PAYMENT' : 'SAVE REGISTRATION & USE RAZORPAY.ME'}
             </button>
-            <p className="skill-manual-note">Manual payment remains pending until verified. A Hall Ticket is not generated automatically for Razorpay.me payments.</p>
+            <p className="skill-manual-note">{schedulePreview ? 'Pay ₹99 on Razorpay.me and send the payment ID with your details on WhatsApp. Manual verification is required.' : 'Manual payment remains pending until verified. A Hall Ticket is not generated automatically for Razorpay.me payments.'}</p>
           </form>
         </div>
         <style>{skillStyles}</style>
@@ -454,5 +481,5 @@ export default function SkillTestPortal() {
 }
 
 const skillStyles = `
-.skill-page{min-height:100vh;padding:120px 20px 64px;background:linear-gradient(135deg,#07152f 0%,#0b2760 55%,#087d9f 100%);color:#fff;font-family:Inter,system-ui,sans-serif}.landing-page{display:flex;flex-direction:column;align-items:center}.landing-hero{max-width:1120px;text-align:center}.skill-eyebrow{color:#67e8f9;font-weight:800;letter-spacing:.12em}.landing-hero h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1.02;margin:12px 0}.landing-hero h2{font-weight:500;color:#dbeafe}.skill-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:32px 0}.skill-highlights span{display:flex;align-items:center;gap:8px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(103,232,249,.22);border-radius:12px;text-align:left}.landing-actions,.skill-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.skill-primary,.skill-secondary,.skill-back{border-radius:10px;padding:14px 18px;font-weight:800;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.skill-primary{background:linear-gradient(135deg,#1677ff,#06b6d4);color:#fff}.skill-secondary{background:#fff;color:#0b2760}.skill-back{background:transparent;color:#67e8f9;padding:0}.skill-card{max-width:1120px;width:100%;margin:24px auto;background:rgba(255,255,255,.96);color:#0f172a;border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.exam-card{margin-top:40px}.exam-card>p{display:flex;gap:8px}.exam-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.exam-stats div{display:flex;flex-direction:column;align-items:center;padding:18px;background:#eff6ff;border-radius:12px}.exam-stats b{font-size:1.2rem}.exam-stats span{color:#64748b}.register-page,.check-page{padding-top:110px}.register-card{max-width:980px}.register-card>h1{font-size:clamp(1.8rem,3.8vw,2.6rem);line-height:1.15;margin:0 0 18px}.skill-form{display:grid;gap:16px}.skill-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:1px solid #dbeafe;border-radius:12px;padding:18px}.skill-form legend{font-weight:800;color:#0b2760}.skill-form label{display:flex;flex-direction:column;gap:7px;font-weight:700}.skill-form input,.skill-form select,.skill-form textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:#fff}.skill-form textarea{min-height:82px}.skill-section-help{grid-column:1/-1;color:#475569!important;font-size:.9rem!important;margin-top:-5px}.skill-form label small{font-size:.82rem;font-weight:500;color:#647488}.skill-form-guidance{margin:0 0 18px;padding:12px 14px;border-radius:10px;background:#eff6ff;color:#1e3a8a!important;font-size:.94rem!important}.interest-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.interest-group b{grid-column:1/-1}.interest-group label{flex-direction:row;align-items:center}.interest-group input,.consent input{width:auto}.skill-form .consent{grid-column:1/-1;flex-direction:row;align-items:flex-start}.skill-alert{padding:12px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;margin:14px 0}.pay-button{width:100%;font-size:1.05rem}.skill-manual-note{margin:-8px 0 0;color:#475569;text-align:center;font-size:.9rem}.skill-session-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #fed7aa;border-radius:8px;background:#fff7ed;color:#9a3412!important;font-size:.9rem}.skill-retry{border:0;border-radius:6px;padding:8px 12px;background:#0b2760;color:#fff;font-weight:700;cursor:pointer}.skill-retry:disabled{opacity:.6;cursor:wait}.success-card{text-align:center;max-width:780px}.success-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left}.success-grid p{display:flex;justify-content:space-between;background:#f1f5f9;padding:12px;border-radius:8px}.verify-card{text-align:center}.check-page .skill-card{max-width:720px}.skill-result{text-align:left}.skill-actions{margin-top:20px}.skill-card h1,.skill-card h2,.skill-card h3,.skill-card h4,.skill-card h5,.skill-card h6{color:#102a56}.skill-card p{color:#334b6b}.skill-card .skill-eyebrow{color:#0369a1}.skill-form label,.skill-form legend,.skill-form .interest-group b{color:#102a56}.skill-form input,.skill-form select,.skill-form textarea{color:#0f172a;font-family:inherit;font-size:1rem}.skill-form input::placeholder,.skill-form textarea::placeholder{color:#647488;opacity:1}.skill-form input:-webkit-autofill,.skill-form input:-webkit-autofill:hover,.skill-form input:-webkit-autofill:focus,.skill-form textarea:-webkit-autofill,.skill-form select:-webkit-autofill{-webkit-text-fill-color:#0f172a!important;-webkit-box-shadow:0 0 0 1000px #fff inset!important;caret-color:#0f172a}.skill-form input:focus,.skill-form select:focus,.skill-form textarea:focus{border-color:#1677ff;outline:3px solid rgba(22,119,255,.18);outline-offset:1px}@media(max-width:760px){.skill-page{padding:92px 12px 40px}.skill-highlights{grid-template-columns:repeat(2,1fr)}.exam-stats,.skill-form fieldset,.success-grid{grid-template-columns:1fr}.interest-group{grid-template-columns:1fr}.landing-actions,.skill-actions{flex-direction:column}.landing-actions button,.skill-actions button,.skill-actions a{width:100%}.skill-card{padding:18px}.skill-highlights span{font-size:.86rem}}
+.skill-page{min-height:100vh;padding:120px 20px 64px;background:linear-gradient(135deg,#07152f 0%,#0b2760 55%,#087d9f 100%);color:#fff;font-family:Inter,system-ui,sans-serif}.landing-page{display:flex;flex-direction:column;align-items:center}.landing-hero{max-width:1120px;text-align:center}.skill-eyebrow{color:#67e8f9;font-weight:800;letter-spacing:.12em}.landing-hero h1{font-size:clamp(2.2rem,6vw,4.8rem);line-height:1.02;margin:12px 0}.landing-hero h2{font-weight:500;color:#dbeafe}.skill-highlights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:32px 0}.skill-highlights span{display:flex;align-items:center;gap:8px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(103,232,249,.22);border-radius:12px;text-align:left}.landing-actions,.skill-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}.skill-primary,.skill-secondary,.skill-back{border-radius:10px;padding:14px 18px;font-weight:800;border:none;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.skill-primary{background:linear-gradient(135deg,#1677ff,#06b6d4);color:#fff}.skill-secondary{background:#fff;color:#0b2760}.skill-back{background:transparent;color:#67e8f9;padding:0}.skill-card{max-width:1120px;width:100%;margin:24px auto;background:rgba(255,255,255,.96);color:#0f172a;border-radius:18px;padding:28px;box-shadow:0 24px 70px rgba(0,0,0,.28)}.exam-card{margin-top:40px}.exam-card>p{display:flex;gap:8px}.exam-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.exam-stats div{display:flex;flex-direction:column;align-items:center;padding:18px;background:#eff6ff;border-radius:12px}.exam-stats b{font-size:1.2rem}.exam-stats span{color:#64748b}.register-page,.check-page{padding-top:110px}.register-card{max-width:980px}.register-card>h1{font-size:clamp(1.8rem,3.8vw,2.6rem);line-height:1.15;margin:0 0 18px}.skill-form{display:grid;gap:16px}.skill-form fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;border:1px solid #dbeafe;border-radius:12px;padding:18px}.skill-form legend{font-weight:800;color:#0b2760}.skill-form label{display:flex;flex-direction:column;gap:7px;font-weight:700}.skill-form input,.skill-form select,.skill-form textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:8px;padding:11px;background:#fff}.skill-form textarea{min-height:82px}.skill-section-help{grid-column:1/-1;color:#475569!important;font-size:.9rem!important;margin-top:-5px}.skill-form label small{font-size:.82rem;font-weight:500;color:#647488}.skill-form-guidance{margin:0 0 18px;padding:12px 14px;border-radius:10px;background:#eff6ff;color:#1e3a8a!important;font-size:.94rem!important}.interest-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.interest-group b{grid-column:1/-1}.interest-group label{flex-direction:row;align-items:center}.interest-group input,.consent input{width:auto}.skill-form .consent{grid-column:1/-1;flex-direction:row;align-items:flex-start}.skill-alert{padding:12px;border-radius:8px;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;margin:14px 0}.manual-payment-info{padding:12px;border-radius:8px;background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe;margin:14px 0;text-align:left}.pay-button{width:100%;font-size:1.05rem}.skill-manual-note{margin:-8px 0 0;color:#475569;text-align:center;font-size:.9rem}.skill-session-status{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #fed7aa;border-radius:8px;background:#fff7ed;color:#9a3412!important;font-size:.9rem}.skill-retry{border:0;border-radius:6px;padding:8px 12px;background:#0b2760;color:#fff;font-weight:700;cursor:pointer}.skill-retry:disabled{opacity:.6;cursor:wait}.success-card{text-align:center;max-width:780px}.success-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left}.success-grid p{display:flex;justify-content:space-between;background:#f1f5f9;padding:12px;border-radius:8px}.verify-card{text-align:center}.check-page .skill-card{max-width:720px}.skill-result{text-align:left}.skill-actions{margin-top:20px}.skill-card h1,.skill-card h2,.skill-card h3,.skill-card h4,.skill-card h5,.skill-card h6{color:#102a56}.skill-card p{color:#334b6b}.skill-card .skill-eyebrow{color:#0369a1}.skill-form label,.skill-form legend,.skill-form .interest-group b{color:#102a56}.skill-form input,.skill-form select,.skill-form textarea{color:#0f172a;font-family:inherit;font-size:1rem}.skill-form input::placeholder,.skill-form textarea::placeholder{color:#647488;opacity:1}.skill-form input:-webkit-autofill,.skill-form input:-webkit-autofill:hover,.skill-form input:-webkit-autofill:focus,.skill-form textarea:-webkit-autofill,.skill-form select:-webkit-autofill{-webkit-text-fill-color:#0f172a!important;-webkit-box-shadow:0 0 0 1000px #fff inset!important;caret-color:#0f172a}.skill-form input:focus,.skill-form select:focus,.skill-form textarea:focus{border-color:#1677ff;outline:3px solid rgba(22,119,255,.18);outline-offset:1px}@media(max-width:760px){.skill-page{padding:92px 12px 40px}.skill-highlights{grid-template-columns:repeat(2,1fr)}.exam-stats,.skill-form fieldset,.success-grid{grid-template-columns:1fr}.interest-group{grid-template-columns:1fr}.landing-actions,.skill-actions{flex-direction:column}.landing-actions button,.skill-actions button,.skill-actions a{width:100%}.skill-card{padding:18px}.skill-highlights span{font-size:.86rem}}
 `;
